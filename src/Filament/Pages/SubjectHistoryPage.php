@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Pages;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use DateTimeImmutable;
 use DateTimeZone;
 use Dotswan\EagleEye\Contracts\Repository\ActivityRepositoryInterface;
@@ -42,9 +43,6 @@ final class SubjectHistoryPage extends Page
     protected static ?string $slug = 'activity-subject';
 
     protected static bool $shouldRegisterNavigation = false;
-    protected static ?string $navigationLabel = 'Record history';
-    protected static ?string $title = 'Record history';
-
     protected string $view = 'eagle-eye-filament::pages.subject-history';
 
     #[Locked]
@@ -95,11 +93,16 @@ final class SubjectHistoryPage extends Page
         return parent::render();
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return Translation::get('pages.record_history');
+    }
+
     public function getTitle(): string
     {
         $this->authorizeAccess();
 
-        return sprintf('History of %s %s', $this->subjectType, $this->subjectId);
+        return Translation::get('pages.record_history_title', ['type' => $this->subjectType, 'id' => $this->subjectId]);
     }
 
     public function getHeading(): ?string

@@ -1,3 +1,4 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @props([
     'active' => '',
     'items' => [],
@@ -5,7 +6,7 @@
 
 @php($tones = ['blue', 'green', 'amber', 'violet', 'red', 'neutral'])
 
-<nav {{ $attributes->class(['ee-tabs']) }} aria-label="Activity views">
+<nav {{ $attributes->class(['ee-tabs']) }} aria-label="{{ Translation::get('ui.activity_views') }}">
     @foreach($items as $item)
         @php($isActive = ($item['key'] ?? '') === $active)
         @php($tone = in_array($item['tone'] ?? 'neutral', $tones, true) ? ($item['tone'] ?? 'neutral') : 'neutral')

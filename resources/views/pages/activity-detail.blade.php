@@ -1,3 +1,5 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
+@use('Dotswan\EagleEyeFilament\Support\Trace\TraceReader')
 @use('Dotswan\EagleEyeFilament\Support\Presentation\EntryFormatter')
 @use('Dotswan\EagleEyeFilament\Filament\Resources\ActivityLogResource')
 <x-filament-panels::page>
@@ -14,23 +16,23 @@
     <div class="ee ee-page">
         <x-eagle-eye-filament::page-shell
             active="explorer"
-            eyebrow="Event"
+            :eyebrow="Translation::get('resource.event')"
             :title="$entry->title"
             :subtitle="$entry->channel->value.' · '.$entry->action.' · '.$entry->loggedAt->format('Y-m-d H:i').' UTC'"
             :breadcrumbs="$this->getBreadcrumbItems()"
         >
             <x-slot:actions>
                 @unless($windowExceeded)
-                    <nav class="ee-row ee-detail__nav" aria-label="Adjacent events">
+                    <nav class="ee-row ee-detail__nav" aria-label="{{ Translation::get('resource.adjacent_events') }}">
                         @if(null !== $neighbors['prev'])
-                            <a class="ee-btn" href="{{ $neighbors['prev'] }}" rel="prev">← Previous</a>
+                            <a class="ee-btn" href="{{ $neighbors['prev'] }}" rel="prev">{{ Translation::get('resource.previous') }}</a>
                         @else
-                            <span class="ee-btn" aria-disabled="true">← Previous</span>
+                            <span class="ee-btn" aria-disabled="true">{{ Translation::get('resource.previous') }}</span>
                         @endif
                         @if(null !== $neighbors['next'])
-                            <a class="ee-btn" href="{{ $neighbors['next'] }}" rel="next">Next →</a>
+                            <a class="ee-btn" href="{{ $neighbors['next'] }}" rel="next">{{ Translation::get('resource.next') }}</a>
                         @else
-                            <span class="ee-btn" aria-disabled="true">Next →</span>
+                            <span class="ee-btn" aria-disabled="true">{{ Translation::get('resource.next') }}</span>
                         @endif
                     </nav>
                 @endunless
@@ -49,11 +51,11 @@
                 @endif
 
                 <x-eagle-eye-filament::stat-grid class="ee-detail__meta" variant="meta">
-                    <x-eagle-eye-filament::stat size="meta" label="When" :value="$entry->loggedAt->format('Y-m-d H:i:s')" unit="UTC" mono />
-                    <x-eagle-eye-filament::stat size="meta" label="Channel" :value="$entry->channel->value" />
-                    <x-eagle-eye-filament::stat size="meta" label="Severity" :value="$entry->severity->value" />
-                    <x-eagle-eye-filament::stat size="meta" label="Actor" :value="$formatter->actorLabel($entry->actor)" />
-                    <x-eagle-eye-filament::stat size="meta" label="Subject">
+                    <x-eagle-eye-filament::stat size="meta" :label="Translation::get('ui.when')" :value="$entry->loggedAt->format('Y-m-d H:i:s')" unit="UTC" mono />
+                    <x-eagle-eye-filament::stat size="meta" :label="Translation::get('detail.labels.channel')" :value="$entry->channel->value" />
+                    <x-eagle-eye-filament::stat size="meta" :label="Translation::get('ui.severity')" :value="$entry->severity->value" />
+                    <x-eagle-eye-filament::stat size="meta" :label="Translation::get('ui.actor')" :value="$formatter->actorLabel($entry->actor)" />
+                    <x-eagle-eye-filament::stat size="meta" :label="Translation::get('detail.labels.subject')">
                         @if(null === $entry->subject)
                             —
                         @elseif(null !== $entry->subject->label && '' !== $entry->subject->label)
@@ -62,7 +64,7 @@
                             <span title="{{ $entry->subject->id }}">{{ $entry->subject->type }} #{{ $formatter->shortKey($entry->subject->id) }}</span>
                         @endif
                     </x-eagle-eye-filament::stat>
-                    <x-eagle-eye-filament::stat size="meta" label="Duration" :value="$formatter->durationLabel($entry->request?->durationMs)" />
+                    <x-eagle-eye-filament::stat size="meta" :label="Translation::get('detail.labels.duration')" :value="$formatter->durationLabel($entry->request?->durationMs)" />
                 </x-eagle-eye-filament::stat-grid>
             </div>
         </header>
@@ -70,16 +72,16 @@
         <div class="ee-detail__columns">
             <div class="ee-stack">
                 @if([] !== $changeRows)
-                    <x-eagle-eye-filament::card heading="Changes">
+                    <x-eagle-eye-filament::card :heading="Translation::get('ui.changes')">
                         <x-eagle-eye-filament::diff-table
                             :rows="$changeRows"
                             variant="table"
-                            empty-message="No attribute changes recorded for this event."
+                            :empty-message="Translation::get('ui.no_event_changes')"
                         />
                     </x-eagle-eye-filament::card>
                 @endif
 
-                <x-eagle-eye-filament::card heading="Payload">
+                <x-eagle-eye-filament::card :heading="Translation::get('ui.payload')">
                     <x-eagle-eye-filament::code-block
                         :code="$this->getPayloadJson()"
                         :meta="$this->getPayloadSizeLabel()"
@@ -88,7 +90,7 @@
                 </x-eagle-eye-filament::card>
 
                 @if([] !== $sealedPaths)
-                    <x-eagle-eye-filament::card heading="Sealed values">
+                    <x-eagle-eye-filament::card :heading="Translation::get('resource.sealed_values')">
                         <div class="ee-stack">
                             @foreach($sealedPaths as $path)
                                 <div class="ee-row">
@@ -98,8 +100,8 @@
                                     @if(null !== $revealed)
                                         <code class="ee-mono ee-detail__secret">{{ $revealed }}</code>
                                     @else
-                                        <x-filament::button size="sm" color="gray" wire:click="revealSecret('{{ $path }}')" wire:confirm="Reveal this secret? The reveal is written to the audit log.">
-                                            🔒 Reveal
+                                        <x-filament::button size="sm" color="gray" wire:click="revealSecret('{{ $path }}')" wire:confirm="{{ Translation::get('resource.confirm_reveal') }}">
+                                            {{ Translation::get('resource.reveal') }}
                                         </x-filament::button>
                                     @endif
                                 </div>
@@ -110,7 +112,7 @@
             </div>
 
             <div class="ee-stack">
-                <x-eagle-eye-filament::card heading="Actor">
+                <x-eagle-eye-filament::card :heading="Translation::get('ui.actor')">
                     <div class="ee-row">
                         <span class="ee-detail__avatar" aria-hidden="true">{{ $formatter->initials($entry->actor?->label ?? $formatter->actorLabel($entry->actor)) }}</span>
                         <div class="ee-stack ee-detail__actor">
@@ -119,7 +121,7 @@
                         </div>
                         <span class="ee-spacer"></span>
                         @if(null !== $actorUrl)
-                            <a class="ee-link" href="{{ $actorUrl }}">View actor profile →</a>
+                            <a class="ee-link" href="{{ $actorUrl }}">{{ Translation::get('resource.actor_profile') }}</a>
                         @endif
                     </div>
                     @if([] !== $entry->tags)
@@ -141,10 +143,10 @@
                     </x-eagle-eye-filament::card>
                 @endforeach
 
-                <x-eagle-eye-filament::card heading="Trace context">
+                <x-eagle-eye-filament::card :heading="Translation::get('resource.trace_context')">
                     @if(null !== $traceUrl)
                         @if($windowExceeded)
-                            <div class="ee-detail__note">Trace has more than 50 entries</div>
+                            <div class="ee-detail__note">{{ Translation::get('resource.trace_truncated', ['count' => TraceReader::MAX_ENTRIES]) }}</div>
                         @endif
                         @php($siblings = $this->getTraceSiblings())
                         @if([] !== $siblings)
@@ -159,15 +161,15 @@
                             </div>
                         @endif
                         <div>
-                            <a class="ee-link" href="{{ $traceUrl }}">Open timeline →</a>
+                            <a class="ee-link" href="{{ $traceUrl }}">{{ Translation::get('ui.open_timeline') }}</a>
                         </div>
                     @else
-                        <div class="ee-empty">No trace context.</div>
+                        <div class="ee-empty">{{ Translation::get('resource.no_trace_context') }}</div>
                     @endif
                 </x-eagle-eye-filament::card>
 
                 @if($entry->subject)
-                    <x-eagle-eye-filament::card heading="Same subject">
+                    <x-eagle-eye-filament::card :heading="Translation::get('resource.same_subject')">
                         @php($related = $this->getRelatedSubjectEntries())
                         @if([] !== $related)
                             <div class="ee-stack">
@@ -180,11 +182,11 @@
                                 @endforeach
                             </div>
                         @else
-                            <div class="ee-empty">No other events for this record.</div>
+                            <div class="ee-empty">{{ Translation::get('resource.no_other_subject_events') }}</div>
                         @endif
                         @if(null !== $subjectUrl)
                             <div>
-                                <a class="ee-link" href="{{ $subjectUrl }}">Full record history →</a>
+                                <a class="ee-link" href="{{ $subjectUrl }}">{{ Translation::get('resource.full_record_history') }}</a>
                             </div>
                         @endif
                     </x-eagle-eye-filament::card>

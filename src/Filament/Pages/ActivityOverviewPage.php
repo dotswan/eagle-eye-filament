@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Pages;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use BackedEnum;
 use Dotswan\EagleEye\Contracts\Security\LogAccessPolicyInterface;
 use Dotswan\EagleEye\Enums\Capability;
@@ -24,8 +25,6 @@ final class ActivityOverviewPage extends Page
     use HasFullContentWidth;
 
     protected static ?string $slug = 'activity-overview';
-
-    protected static ?string $navigationLabel = 'Activity overview';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
 
@@ -65,11 +64,16 @@ final class ActivityOverviewPage extends Page
         return parent::render();
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return Translation::get('navigation.activity_overview');
+    }
+
     public function getTitle(): string
     {
         $this->authorizeAccess();
 
-        return 'Activity overview';
+        return static::getNavigationLabel();
     }
 
     public function getHeading(): ?string
@@ -93,7 +97,7 @@ final class ActivityOverviewPage extends Page
         $range = ActivityRange::tryFrom($this->range);
 
         if (! $range instanceof ActivityRange) {
-            abort(422, 'The selected activity range is invalid.');
+            abort(422, Translation::get('validation.invalid_range'));
         }
 
         return $range;
@@ -108,7 +112,7 @@ final class ActivityOverviewPage extends Page
 
         foreach (ActivityRange::cases() as $range) {
             $options[] = [
-                'label'  => $range->value,
+                'label'  => $range->label(),
                 'active' => $range === $current,
                 'href'   => request()->fullUrlWithQuery(['range' => $range->value]),
                 'tone'   => 'blue',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Presentation;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Data\Subject;
 use Dotswan\EagleEyeFilament\Filament\Pages\ActivityOverviewPage;
 use Dotswan\EagleEyeFilament\Filament\Pages\RecentTracesPage;
@@ -18,9 +19,9 @@ final class ActivityNav
     public static function items(): array
     {
         return [
-            ['key' => 'overview', 'label' => 'Overview', 'href' => ActivityOverviewPage::getUrl(), 'tone' => 'neutral', 'badge' => null],
-            ['key' => 'explorer', 'label' => 'Explorer', 'href' => ListActivityLogs::getUrl(), 'tone' => 'blue', 'badge' => null],
-            ['key' => 'traces', 'label' => 'Traces', 'href' => RecentTracesPage::getUrl(), 'tone' => 'violet', 'badge' => null],
+            ['key' => 'overview', 'label' => Translation::get('navigation.overview'), 'href' => ActivityOverviewPage::getUrl(), 'tone' => 'neutral', 'badge' => null],
+            ['key' => 'explorer', 'label' => Translation::get('navigation.explorer'), 'href' => ListActivityLogs::getUrl(), 'tone' => 'blue', 'badge' => null],
+            ['key' => 'traces', 'label' => Translation::get('navigation.traces'), 'href' => RecentTracesPage::getUrl(), 'tone' => 'violet', 'badge' => null],
         ];
     }
 

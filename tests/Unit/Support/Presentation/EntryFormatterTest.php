@@ -6,6 +6,9 @@ use Dotswan\EagleEye\Data\Actor;
 use Dotswan\EagleEye\Enums\ActivityChannel;
 use Dotswan\EagleEye\Enums\ActivitySeverity;
 use Dotswan\EagleEyeFilament\Support\Presentation\EntryFormatter;
+use Dotswan\EagleEyeFilament\Tests\TestCase;
+
+uses(TestCase::class);
 
 it('renders scalars and arrays with the expected value semantics', function (): void {
     $formatter = new EntryFormatter();

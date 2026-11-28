@@ -1,9 +1,10 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 <x-filament-widgets::widget>
-    <x-filament::section heading="Activity">
+    <x-filament::section :heading="Translation::get('widgets.activity_timeline')">
         <div class="ee">
             @php($entries = $this->getEntries())
             @if([] === $entries)
-                <p class="ee-widget__empty">No activity recorded yet.</p>
+                <p class="ee-widget__empty">{{ Translation::get('widgets.no_activity_recorded') }}</p>
             @else
                 <ul class="ee-widget">
                     @foreach($entries as $entry)
@@ -18,7 +19,7 @@
             @php($historyUrl = $this->getSubjectHistoryUrl())
             @if(null !== $historyUrl)
                 <div class="ee-widget__footer">
-                    <a class="ee-link" href="{{ $historyUrl }}">View full history →</a>
+                    <a class="ee-link" href="{{ $historyUrl }}">{{ Translation::get('widgets.view_full_history') }}</a>
                 </div>
             @endif
         </div>

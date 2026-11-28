@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Resources;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use BackedEnum;
 use Dotswan\EagleEye\Contracts\Security\LogAccessPolicyInterface;
 use Dotswan\EagleEyeFilament\EagleEyeFilamentPlugin;
@@ -18,8 +19,6 @@ final class ActivityLogResource extends Resource
     protected static ?string $model = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-eye';
-
-    protected static ?string $navigationLabel = 'Activity Log';
 
     protected static ?string $slug = 'activity-logs';
 
@@ -52,14 +51,19 @@ final class ActivityLogResource extends Resource
         return null === $sort ? parent::getNavigationSort() : $sort + 1;
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return Translation::get('navigation.activity_log');
+    }
+
     public static function getModelLabel(): string
     {
-        return 'activity entry';
+        return Translation::get('resource.model_label');
     }
 
     public static function getPluralModelLabel(): string
     {
-        return 'activity entries';
+        return Translation::get('resource.plural_model_label');
     }
 
     public static function canViewAny(): bool

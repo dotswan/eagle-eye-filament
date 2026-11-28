@@ -1,3 +1,4 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @props([
     'code' => '',
     'meta' => null,
@@ -13,9 +14,9 @@
                 <button
                     type="button"
                     class="ee-code__copy"
-                    aria-label="Copy to clipboard"
+                    aria-label="{{ Translation::get('ui.copy_to_clipboard') }}"
                     @click="window.navigator.clipboard?.writeText($refs.code.textContent)"
-                >Copy</button>
+                >{{ Translation::get('ui.copy') }}</button>
             @endif
         </div>
     @endif

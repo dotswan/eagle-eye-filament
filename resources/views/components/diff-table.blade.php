@@ -1,7 +1,8 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @props([
     'rows' => [],
     'variant' => 'table',
-    'emptyMessage' => 'No changes recorded.',
+    'emptyMessage' => Translation::get('ui.no_changes'),
 ])
 
 @if('stacked' === $variant)
@@ -22,11 +23,11 @@
                         </div>
                     @endforeach
                     @if($row['formattingOnly'] ?? false)
-                        <div class="ee-empty">Formatting only</div>
+                        <div class="ee-empty">{{ Translation::get('ui.formatting_only') }}</div>
                     @endif
                     @if(! empty($row['beforeFull']))
                         <details class="ee-diff__more">
-                            <summary>show all</summary>
+                            <summary>{{ Translation::get('ui.show_all') }}</summary>
                             <pre class="ee-diff__full">{{ $row['beforeFull'] }}</pre>
                         </details>
                     @endif
@@ -37,7 +38,7 @@
                     </div>
                     @if(! empty($row['beforeFull']))
                         <details class="ee-diff__more">
-                            <summary>show all</summary>
+                            <summary>{{ Translation::get('ui.show_all') }}</summary>
                             <pre class="ee-diff__full">{{ $row['beforeFull'] }}</pre>
                         </details>
                     @endif
@@ -49,13 +50,13 @@
 
                 @if(! empty($row['afterFull']))
                     <details class="ee-diff__more">
-                        <summary>show all</summary>
+                        <summary>{{ Translation::get('ui.show_all') }}</summary>
                         <pre class="ee-diff__full">{{ $row['afterFull'] }}</pre>
                     </details>
                 @endif
 
                 @if($row['truncated'] ?? false)
-                    <div class="ee-empty">More paths changed…</div>
+                    <div class="ee-empty">{{ Translation::get('ui.more_paths_changed') }}</div>
                 @endif
             </div>
         @empty
@@ -64,10 +65,10 @@
     </div>
 @else
     <div {{ $attributes->class(['ee-diff--table']) }}>
-        <div class="ee-diff__head">Field</div>
-        <div class="ee-diff__head">Before</div>
+        <div class="ee-diff__head">{{ Translation::get('detail.labels.field') }}</div>
+        <div class="ee-diff__head">{{ Translation::get('ui.before') }}</div>
         <div class="ee-diff__head" aria-hidden="true"></div>
-        <div class="ee-diff__head">After</div>
+        <div class="ee-diff__head">{{ Translation::get('ui.after') }}</div>
         @forelse($rows as $row)
             @if([] !== ($row['paths'] ?? []))
                 @foreach($row['paths'] as $path)
@@ -77,10 +78,10 @@
                     <div class="ee-diff__cell"><span class="ee-diff__after">{{ $path['after'] }}</span></div>
                 @endforeach
                 @if($row['formattingOnly'] ?? false)
-                    <div class="ee-empty ee-diff__empty">Formatting only</div>
+                    <div class="ee-empty ee-diff__empty">{{ Translation::get('ui.formatting_only') }}</div>
                 @endif
                 @if($row['truncated'] ?? false)
-                    <div class="ee-empty ee-diff__empty">More paths changed…</div>
+                    <div class="ee-empty ee-diff__empty">{{ Translation::get('ui.more_paths_changed') }}</div>
                 @endif
             @else
                 <div class="ee-diff__field">{{ $row['label'] ?? $row['field'] ?? '' }}</div>
@@ -88,7 +89,7 @@
                     <span class="ee-diff__before">{{ $row['before'] ?? '' }}</span>
                     @if(! empty($row['beforeFull']))
                         <details class="ee-diff__more">
-                            <summary>show all</summary>
+                            <summary>{{ Translation::get('ui.show_all') }}</summary>
                             <pre class="ee-diff__full">{{ $row['beforeFull'] }}</pre>
                         </details>
                     @endif
@@ -98,7 +99,7 @@
                     <span class="ee-diff__after">{{ $row['after'] ?? '' }}</span>
                     @if(! empty($row['afterFull']))
                         <details class="ee-diff__more">
-                            <summary>show all</summary>
+                            <summary>{{ Translation::get('ui.show_all') }}</summary>
                             <pre class="ee-diff__full">{{ $row['afterFull'] }}</pre>
                         </details>
                     @endif

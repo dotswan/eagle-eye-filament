@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Widgets\Overview;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Contracts\Repository\ActivityRepositoryInterface;
 use Dotswan\EagleEye\Contracts\Security\LogAccessPolicyInterface;
 use Dotswan\EagleEyeFilament\Filament\Concerns\AuthorizesActivityAccess;
@@ -33,7 +34,7 @@ abstract class OverviewSection extends Widget
         $range = ActivityRange::tryFrom($this->range);
 
         if (! $range instanceof ActivityRange) {
-            abort(422, 'The selected activity range is invalid.');
+            abort(422, Translation::get('validation.invalid_range'));
         }
 
         return $range;
@@ -51,7 +52,7 @@ abstract class OverviewSection extends Widget
 
     protected function unavailableMessage(): string
     {
-        return 'Backend unavailable, try a narrower time range';
+        return Translation::get('ui.backend_unavailable');
     }
 
     /** @return array{0: ?string, 1: ?string} */

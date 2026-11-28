@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Pages;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use DateTimeImmutable;
 use DateTimeZone;
 use Dotswan\EagleEye\Contracts\Repository\ActivityRepositoryInterface;
@@ -47,9 +48,6 @@ final class UserActivityPage extends Page
     public const int ACTION_LIMIT = 5;
 
     protected static bool $shouldRegisterNavigation = false;
-    protected static ?string $navigationLabel = 'Actor activity';
-    protected static ?string $title = 'Actor activity';
-
     protected string $view = 'eagle-eye-filament::pages.actor-profile';
 
     #[Locked]
@@ -117,11 +115,16 @@ final class UserActivityPage extends Page
         return parent::render();
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return Translation::get('pages.actor_activity');
+    }
+
     public function getTitle(): string
     {
         $this->authorizeAccess();
 
-        return sprintf('Activity by %s %s', $this->actorType, $this->actorId);
+        return Translation::get('pages.actor_activity_title', ['type' => $this->actorType, 'id' => $this->actorId]);
     }
 
     public function getHeading(): ?string
@@ -267,8 +270,8 @@ final class UserActivityPage extends Page
                     'level' => $levels[$index] ?? 0,
                     'count' => $count,
                     'label' => null !== $bucket
-                        ? $bucket->format('Y-m-d H:00').' · '.$count.' '.$this->eventNoun($count)
-                        : $count.' '.$this->eventNoun($count),
+                        ? Translation::choice('pages.heatmap_cell', $count, ['date' => $bucket->format('Y-m-d H:00')])
+                        : Translation::choice('ui.events_count', $count),
                 ];
             }
 
@@ -518,11 +521,6 @@ final class UserActivityPage extends Page
         }
 
         return $levels;
-    }
-
-    private function eventNoun(int $count): string
-    {
-        return 1 === $count ? 'event' : 'events';
     }
 
     private function repository(): ActivityRepositoryInterface

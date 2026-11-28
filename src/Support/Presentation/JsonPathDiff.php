@@ -17,7 +17,7 @@ final class JsonPathDiff
     public const int MAX_NODES = 2000;
 
     /**
-     * @return array{paths: list<array{path: string, before: mixed, after: mixed}>, formatting_only: bool, truncated: bool}
+     * @return array{paths: list<array{path: ?string, before: mixed, after: mixed}>, formatting_only: bool, truncated: bool}
      */
     public function diff(mixed $before, mixed $after): array
     {
@@ -53,7 +53,7 @@ final class JsonPathDiff
             $total++;
 
             if (count($paths) < self::MAX_PATHS) {
-                $paths[] = ['path' => $path, 'before' => $old, 'after' => $new];
+                $paths[] = ['path' => '' === $path ? null : substr($path, 1), 'before' => $old, 'after' => $new];
             }
         }
 
@@ -122,7 +122,7 @@ final class JsonPathDiff
     /**
      * @return array<string, mixed>|null null when the node or depth budget is exceeded
      */
-    private function flatten(mixed $value, string $prefix = '', int $depth = 0): ?array
+    private function flatten(mixed $value, ?string $prefix = null, int $depth = 0): ?array
     {
         if ($depth > self::MAX_DEPTH) {
             return null;
@@ -132,7 +132,7 @@ final class JsonPathDiff
             $out = [];
 
             foreach ($value as $key => $item) {
-                $path = '' === $prefix ? (string) $key : $prefix.'.'.$key;
+                $path = null === $prefix || '' === $prefix ? (string) $key : $prefix.'.'.$key;
                 $nested = $this->flatten($item, $path, $depth + 1);
 
                 if (null === $nested) {
@@ -151,7 +151,7 @@ final class JsonPathDiff
             return $out;
         }
 
-        return ['' === $prefix ? '(value)' : $prefix => $value];
+        return [null === $prefix ? '' : '.'.$prefix => $value];
     }
 
     private function encode(mixed $value): string

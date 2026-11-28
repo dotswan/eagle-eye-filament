@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Title;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
+use Closure;
 use Dotswan\EagleEye\Contracts\Title\TemplateRendererInterface;
 use Dotswan\EagleEye\Contracts\Title\TitleResolverInterface;
 use Dotswan\EagleEye\Data\ActivityDraft;
 use Dotswan\EagleEye\Enums\ActivityChannel;
+use Dotswan\EagleEyeFilament\Filament\Resources\ActivityLogResource;
 use Dotswan\EagleEyeFilament\Support\Presentation\EntryFormatter;
 use Filament\Facades\Filament;
 use Filament\Panel;
@@ -15,7 +18,7 @@ use Throwable;
 
 final class FilamentHttpTitleResolver implements TitleResolverInterface
 {
-    /** @var array<string, array{kind: string, label: string, plural: string}>|null */
+    /** @var array<string, array{kind: string, label: string|(Closure(): string)}>|null */
     private static ?array $routes = null;
 
     public function __construct(
@@ -52,10 +55,16 @@ final class FilamentHttpTitleResolver implements TitleResolverInterface
             return null;
         }
 
+        try {
+            $label = $entry['label'] instanceof Closure ? ($entry['label'])() : $entry['label'];
+        } catch (Throwable) {
+            return null;
+        }
+
         $params = 'page' === $entry['kind']
-            ? ['page' => $entry['label']]
+            ? ['page' => $label]
             : [
-                'resource_label' => 'index' === $entry['kind'] ? $entry['plural'] : $entry['label'],
+                'resource_label' => $label,
                 'record'         => $this->recordKey($draft),
             ];
 
@@ -107,7 +116,7 @@ final class FilamentHttpTitleResolver implements TitleResolverInterface
             }
         }
 
-        $page ??= (string) __('eagle-eye-filament::detail.title.this_page');
+        $page ??= Translation::get('detail.title.this_page');
 
         if (null !== $action) {
             return $this->render($draft, 'http.livewire_action', ['action_label' => $action, 'page' => $page]);
@@ -140,7 +149,7 @@ final class FilamentHttpTitleResolver implements TitleResolverInterface
         return '' === $key ? '' : '#'.$key;
     }
 
-    /** @return array<string, array{kind: string, label: string, plural: string}> */
+    /** @return array<string, array{kind: string, label: string|(Closure(): string)}> */
     private function routeMap(): array
     {
         if (null !== self::$routes) {
@@ -162,7 +171,7 @@ final class FilamentHttpTitleResolver implements TitleResolverInterface
         return self::$routes = $map;
     }
 
-    /** @return array<string, array{kind: string, label: string, plural: string}> */
+    /** @return array<string, array{kind: string, label: string|(Closure(): string)}> */
     private function mapResources(Panel $panel): array
     {
         $map = [];
@@ -174,9 +183,15 @@ final class FilamentHttpTitleResolver implements TitleResolverInterface
 
             try {
                 $base = $resource::getRouteBaseName($panel);
-                $label = (string) $resource::getModelLabel();
-                $plural = method_exists($resource, 'getPluralModelLabel') ? (string) $resource::getPluralModelLabel() : $label;
                 $pageKeys = method_exists($resource, 'getPages') ? array_keys($resource::getPages()) : ['index', 'create', 'view', 'edit'];
+
+                if (ActivityLogResource::class === $resource) {
+                    $label = $resource::getModelLabel(...);
+                    $plural = $resource::getPluralModelLabel(...);
+                } else {
+                    $label = (string) $resource::getModelLabel();
+                    $plural = method_exists($resource, 'getPluralModelLabel') ? (string) $resource::getPluralModelLabel() : $label;
+                }
             } catch (Throwable) {
                 continue;
             }
@@ -187,7 +202,6 @@ final class FilamentHttpTitleResolver implements TitleResolverInterface
                 $map[$base.'.'.$pageKey] = [
                     'kind'   => $kind,
                     'label'  => 'index' === $kind ? $plural : $label,
-                    'plural' => $plural,
                 ];
             }
         }
@@ -195,7 +209,7 @@ final class FilamentHttpTitleResolver implements TitleResolverInterface
         return $map;
     }
 
-    /** @return array<string, array{kind: string, label: string, plural: string}> */
+    /** @return array<string, array{kind: string, label: string|(Closure(): string)}> */
     private function mapPages(Panel $panel): array
     {
         $map = [];
@@ -207,7 +221,11 @@ final class FilamentHttpTitleResolver implements TitleResolverInterface
 
             try {
                 $slug = $page::getSlug($panel);
-                $label = method_exists($page, 'getNavigationLabel') ? (string) $page::getNavigationLabel() : class_basename($page);
+                $label = match (true) {
+                    ! method_exists($page, 'getNavigationLabel') => class_basename($page),
+                    str_starts_with($page, 'Dotswan\\EagleEyeFilament\\Filament\\Pages\\') => static fn (): string => (string) $page::getNavigationLabel(),
+                    default => (string) $page::getNavigationLabel(),
+                };
             } catch (Throwable) {
                 continue;
             }
@@ -217,7 +235,7 @@ final class FilamentHttpTitleResolver implements TitleResolverInterface
             }
 
             $name = 'filament.'.$panel->getId().'.pages.'.str_replace('/', '.', $slug);
-            $map[$name] = ['kind' => 'page', 'label' => $label, 'plural' => $label];
+            $map[$name] = ['kind' => 'page', 'label' => $label];
         }
 
         return $map;

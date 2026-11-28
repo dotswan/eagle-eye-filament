@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Resources\ActivityLogResource\Pages;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Contracts\Repository\ActivityRepositoryInterface;
 use Dotswan\EagleEye\Contracts\Resolution\ActivityEntryPresenterInterface;
 use Dotswan\EagleEye\Contracts\Security\LogAccessPolicyInterface;
@@ -95,7 +96,7 @@ final class ViewActivityLog extends Page
     {
         $this->authorizeAccess();
         $entry = $this->getEntry();
-        $items = [['label' => 'Explorer', 'href' => ListActivityLogs::getUrl()]];
+        $items = [['label' => Translation::get('navigation.explorer'), 'href' => ListActivityLogs::getUrl()]];
         $traceUrl = $this->getTraceUrl();
 
         if (null !== $traceUrl) {
@@ -112,15 +113,15 @@ final class ViewActivityLog extends Page
         $this->authorizeAccess();
 
         if (mb_strlen($path) > 256 || 1 !== preg_match('/^[A-Za-z0-9_.-]+$/', $path)) {
-            abort(422, 'The secret path is invalid.');
+            abort(422, Translation::get('validation.invalid_secret_path'));
         }
 
         try {
             $this->revealed[$path] = app(ActivityRepositoryInterface::class)->reveal($this->getEntry(), $path, auth()->user());
 
-            Notification::make()->title('Secret revealed. This was recorded in the audit log.')->success()->send();
+            Notification::make()->title(Translation::get('resource.secret_revealed'))->success()->send();
         } catch (SecretRevealDeniedException) {
-            Notification::make()->title('You are not allowed to reveal secrets.')->danger()->send();
+            Notification::make()->title(Translation::get('resource.secret_reveal_denied'))->danger()->send();
         }
     }
 
@@ -302,7 +303,7 @@ final class ViewActivityLog extends Page
     {
         $this->authorizeAccess();
 
-        return $this->getEntry()->payloadBytes.' B';
+        return Translation::get('ui.bytes', ['count' => $this->getEntry()->payloadBytes]);
     }
 
     /** @return list<array{label: string, kind: string, before: string, after: string, beforeFull: ?string, afterFull: ?string, formattingOnly: bool, truncated: bool, paths: list<array{path: string, before: string, after: string}>}> */

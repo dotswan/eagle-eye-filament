@@ -1,12 +1,13 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @php($entries = $this->getEntries())
 
 @if([] === $entries)
-    <x-eagle-eye-filament::empty title="No events" message="No activity matches these filters." />
+    <x-eagle-eye-filament::empty :title="Translation::get('explorer.no_events')" :message="Translation::get('explorer.no_matching_activity')" />
 @else
     <div
         class="ee-list"
         role="listbox"
-        aria-label="Activity entries"
+        aria-label="{{ Translation::get('explorer.activity_entries') }}"
         tabindex="0"
         x-data="{ active: 0, selected: null }"
         @keydown.arrow-down.prevent="active = Math.min(active + 1, {{ count($entries) - 1 }}); $el.querySelectorAll('[role=option]')[active]?.scrollIntoView({ block: 'nearest' })"

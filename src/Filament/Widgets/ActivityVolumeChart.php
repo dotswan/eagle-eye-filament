@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Widgets;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Contracts\Repository\ActivityRepositoryInterface;
 use Dotswan\EagleEye\Contracts\Security\LogAccessPolicyInterface;
 use Dotswan\EagleEye\Data\Query\ActivityQuery;
@@ -14,9 +15,12 @@ use InvalidArgumentException;
 
 final class ActivityVolumeChart extends ChartWidget
 {
-    protected ?string $heading = 'Activity volume by channel';
-
     protected ?string $pollingInterval = null;
+
+    public function getHeading(): string
+    {
+        return Translation::get('widgets.activity_volume');
+    }
 
     public static function canView(): bool
     {
@@ -40,7 +44,7 @@ final class ActivityVolumeChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Entries', 'data' => array_values($groups)],
+                ['label' => Translation::get('widgets.entries'), 'data' => array_values($groups)],
             ],
             'labels' => array_keys($groups),
         ];

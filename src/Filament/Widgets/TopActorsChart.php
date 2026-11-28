@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Widgets;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Contracts\Security\LogAccessPolicyInterface;
 use Dotswan\EagleEye\Data\Query\ActivityQuery;
 use Dotswan\EagleEye\Enums\Capability;
@@ -17,9 +18,12 @@ use LengthException;
  */
 final class TopActorsChart extends ChartWidget
 {
-    protected ?string $heading = 'Top actors (last 7 days)';
-
     protected ?string $pollingInterval = null;
+
+    public function getHeading(): string
+    {
+        return Translation::get('widgets.top_actors');
+    }
 
     public static function canView(): bool
     {
@@ -35,10 +39,10 @@ final class TopActorsChart extends ChartWidget
         try {
             $ranking = app(ActorRanking::class)->top((new ActivityQuery())->last('7 days'), 5);
         } catch (LengthException) {
-            $this->description = 'Actor ranking unavailable because the selected backend cannot prove an exact cutoff.';
+            $this->description = Translation::get('widgets.actor_ranking_unavailable');
 
             return [
-                'datasets' => [['label' => 'Entries', 'data' => []]],
+                'datasets' => [['label' => Translation::get('widgets.entries'), 'data' => []]],
                 'labels'   => [],
             ];
         }
@@ -47,7 +51,7 @@ final class TopActorsChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Entries', 'data' => array_map(static fn (array $row): int => $row['events'], $ranking)],
+                ['label' => Translation::get('widgets.entries'), 'data' => array_map(static fn (array $row): int => $row['events'], $ranking)],
             ],
             'labels' => array_map(
                 static fn (array $row): string => $row['actor']->label ?? $row['actor']->type.':'.($row['actor']->id ?? ''),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Stats;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -21,7 +22,7 @@ enum ActivityRange: string
 
     public function label(): string
     {
-        return $this->value;
+        return Translation::get('ui.short_ranges.'.$this->value);
     }
 
     public function durationSeconds(): int

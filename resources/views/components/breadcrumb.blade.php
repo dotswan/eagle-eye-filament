@@ -1,8 +1,9 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @props([
     'items' => [],
 ])
 
-<nav {{ $attributes->class(['ee-breadcrumb']) }} aria-label="Breadcrumb">
+<nav {{ $attributes->class(['ee-breadcrumb']) }} aria-label="{{ Translation::get('ui.breadcrumb') }}">
     @foreach($items as $index => $item)
         @if($index > 0)
             <span class="ee-breadcrumb__sep" aria-hidden="true">/</span>

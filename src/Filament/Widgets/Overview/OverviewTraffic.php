@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Widgets\Overview;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Data\Query\ActivityQuery;
 use Dotswan\EagleEye\Data\Series\SeriesWindow;
 use Dotswan\EagleEye\Enums\ActivityChannel;
@@ -81,10 +82,10 @@ final class OverviewTraffic extends OverviewSection
         }
 
         return [
-            ['key' => 'events', 'label' => 'Events', 'value' => (string) $data['events'], 'unit' => null, 'delta' => $data['deltas']['events'][0], 'deltaTone' => $data['deltas']['events'][1], 'spark' => $data['sparkTotals'], 'sparkTone' => 'blue'],
-            ['key' => 'requests', 'label' => 'Requests', 'value' => (string) $data['requests'], 'unit' => null, 'delta' => $data['deltas']['requests'][0], 'deltaTone' => $data['deltas']['requests'][1], 'spark' => $data['sparkRequests'], 'sparkTone' => 'blue'],
-            ['key' => 'error_rate', 'label' => 'Error rate', 'value' => $data['errorRate'], 'unit' => null, 'delta' => $data['deltas']['errors'][0], 'deltaTone' => $data['deltas']['errors'][1], 'spark' => $data['sparkErrors'], 'sparkTone' => 'red'],
-            ['key' => 'writes', 'label' => 'Writes', 'value' => (string) $data['writes'], 'unit' => null, 'delta' => $data['deltas']['writes'][0], 'deltaTone' => $data['deltas']['writes'][1], 'spark' => $data['sparkWrites'], 'sparkTone' => 'violet'],
+            ['key' => 'events', 'label' => Translation::get('ui.events'), 'value' => (string) $data['events'], 'unit' => null, 'delta' => $data['deltas']['events'][0], 'deltaTone' => $data['deltas']['events'][1], 'spark' => $data['sparkTotals'], 'sparkTone' => 'blue'],
+            ['key' => 'requests', 'label' => Translation::get('ui.requests'), 'value' => (string) $data['requests'], 'unit' => null, 'delta' => $data['deltas']['requests'][0], 'deltaTone' => $data['deltas']['requests'][1], 'spark' => $data['sparkRequests'], 'sparkTone' => 'blue'],
+            ['key' => 'error_rate', 'label' => Translation::get('widgets.error_rate'), 'value' => $data['errorRate'], 'unit' => null, 'delta' => $data['deltas']['errors'][0], 'deltaTone' => $data['deltas']['errors'][1], 'spark' => $data['sparkErrors'], 'sparkTone' => 'red'],
+            ['key' => 'writes', 'label' => Translation::get('ui.writes'), 'value' => (string) $data['writes'], 'unit' => null, 'delta' => $data['deltas']['writes'][0], 'deltaTone' => $data['deltas']['writes'][1], 'spark' => $data['sparkWrites'], 'sparkTone' => 'violet'],
         ];
     }
 
@@ -356,8 +357,10 @@ final class OverviewTraffic extends OverviewSection
             $legend[] = ['label' => (string) $value, 'tone' => $this->channelTone((string) $value), 'total' => $channelTotals[$value]];
         }
 
-        if ($otherTotal > 0) {
-            $legend[] = ['label' => 'other', 'tone' => 'neutral', 'total' => $otherTotal];
+        $otherLabel = $otherTotal > 0 ? Translation::get('widgets.other_series') : null;
+
+        if (null !== $otherLabel) {
+            $legend[] = ['label' => $otherLabel, 'tone' => 'neutral', 'total' => $otherTotal];
         }
 
         $bucketTotals = $this->bucketTotals($series);
@@ -378,7 +381,7 @@ final class OverviewTraffic extends OverviewSection
                 ];
             }
 
-            if ($otherTotal > 0) {
+            if (null !== $otherLabel) {
                 $otherCount = 0;
 
                 foreach ($channelTotals as $value => $total) {
@@ -387,7 +390,7 @@ final class OverviewTraffic extends OverviewSection
                     }
                 }
 
-                $segments[] = ['tone' => 'neutral', 'label' => 'other', 'count' => $otherCount, 'percent' => $this->percent($otherCount, $bucketTotal)];
+                $segments[] = ['tone' => 'neutral', 'label' => $otherLabel, 'count' => $otherCount, 'percent' => $this->percent($otherCount, $bucketTotal)];
             }
 
             $bars[] = [

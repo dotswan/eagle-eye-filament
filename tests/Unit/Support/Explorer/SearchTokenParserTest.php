@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Dotswan\EagleEyeFilament\Support\Explorer\SearchTokenParser;
+use Dotswan\EagleEyeFilament\Tests\TestCase;
+
+uses(TestCase::class);
 
 it('lifts recognized keys into structured criteria', function (): void {
     $parsed = (new SearchTokenParser())->parse('channel:http severity:warning action:model.updated');

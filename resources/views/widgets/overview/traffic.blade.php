@@ -1,20 +1,21 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 <div class="ee-section">
     @if($this->seriesUnsupported())
-        <x-eagle-eye-filament::card heading="Traffic" subheading="Events, requests, error rate and writes">
-            <x-eagle-eye-filament::empty message="Not supported by the active log backend" />
+        <x-eagle-eye-filament::card :heading="Translation::get('widgets.traffic')" :subheading="Translation::get('widgets.traffic_summary')">
+            <x-eagle-eye-filament::empty :message="Translation::get('widgets.series_unsupported')" />
         </x-eagle-eye-filament::card>
     @elseif($this->backendUnavailable())
-        <x-eagle-eye-filament::card heading="Traffic" subheading="Events, requests, error rate and writes">
-            <x-eagle-eye-filament::empty message="Backend unavailable, try a narrower time range" />
+        <x-eagle-eye-filament::card :heading="Translation::get('widgets.traffic')" :subheading="Translation::get('widgets.traffic_summary')">
+            <x-eagle-eye-filament::empty :message="Translation::get('ui.backend_unavailable')" />
         </x-eagle-eye-filament::card>
     @else
         @php($kpis = $this->getKpis())
         @php($chart = $this->getChannelChart())
         @php($severity = $this->getSeverityMix())
 
-        <x-eagle-eye-filament::card heading="Traffic" subheading="Events, requests, error rate and writes for the selected range">
+        <x-eagle-eye-filament::card :heading="Translation::get('widgets.traffic')" :subheading="Translation::get('widgets.traffic_range_summary')">
             <div class="ee-row">
-                <x-eagle-eye-filament::chip tone="neutral" outline>≈{{ $this->getPerMinute() }} events/min · last full hour</x-eagle-eye-filament::chip>
+                <x-eagle-eye-filament::chip tone="neutral" outline>{{ Translation::get('widgets.events_per_minute', ['count' => $this->getPerMinute()]) }}</x-eagle-eye-filament::chip>
             </div>
             <div class="ee-overview__kpis">
                 <x-eagle-eye-filament::stat-grid variant="cards">
@@ -27,7 +28,7 @@
                             :delta="$kpi['delta']"
                             :deltaTone="$kpi['deltaTone']"
                         >
-                            <x-eagle-eye-filament::sparkline :values="$kpi['spark']" :tone="$kpi['sparkTone']" :label="$kpi['label'].' trend'" />
+                            <x-eagle-eye-filament::sparkline :values="$kpi['spark']" :tone="$kpi['sparkTone']" :label="Translation::get('widgets.kpi_trend', ['label' => $kpi['label']])" />
                         </x-eagle-eye-filament::stat>
                     @endforeach
                 </x-eagle-eye-filament::stat-grid>
@@ -35,12 +36,12 @@
         </x-eagle-eye-filament::card>
 
         <div class="ee-overview__row2">
-            <x-eagle-eye-filament::card heading="Events by channel" subheading="Stacked per bucket, top four channels">
+            <x-eagle-eye-filament::card :heading="Translation::get('widgets.events_by_channel')" :subheading="Translation::get('widgets.channel_chart_summary')">
             @if([] === $chart['bars'])
-                <x-eagle-eye-filament::empty message="No activity in the selected range." />
+                <x-eagle-eye-filament::empty :message="Translation::get('widgets.no_activity_in_range')" />
             @else
                 <div class="ee-chart">
-                    <div class="ee-chart__bars" role="img" aria-label="Events by channel per time bucket">
+                    <div class="ee-chart__bars" role="img" aria-label="{{ Translation::get('widgets.channel_chart_label') }}">
                         @foreach($chart['bars'] as $bar)
                             <div class="ee-chart__bar" style="height: {{ max(0.0, min(100.0, (float) $bar['height'])) }}%">
                                 @foreach($bar['segments'] as $segment)
@@ -48,7 +49,7 @@
                                         class="ee-chart__seg ee-chart__seg--{{ $segment['tone'] }}"
                                         style="height: {{ max(0.0, min(100.0, (float) $segment['percent'])) }}%"
                                         title="{{ $segment['label'] }}: {{ $segment['count'] }}"
-                                        aria-label="{{ $segment['label'] }}: {{ $segment['count'] }} events"
+                                        aria-label="{{ Translation::get('ui.event_count_label', ['label' => $segment['label'], 'count' => $segment['count']]) }}"
                                     ></span>
                                 @endforeach
                             </div>
@@ -70,9 +71,9 @@
                 </div>
 
                 <table class="ee-sr-only">
-                    <caption>Events by channel per bucket</caption>
+                    <caption>{{ Translation::get('widgets.channel_chart_caption') }}</caption>
                     <thead>
-                        <tr><th scope="col">Bucket</th><th scope="col">Total events</th></tr>
+                        <tr><th scope="col">{{ Translation::get('widgets.bucket') }}</th><th scope="col">{{ Translation::get('widgets.total_events') }}</th></tr>
                     </thead>
                     <tbody>
                         @foreach($chart['bars'] as $index => $bar)
@@ -86,17 +87,17 @@
             @endif
         </x-eagle-eye-filament::card>
 
-        <x-eagle-eye-filament::card heading="Severity mix" subheading="Share of events in the selected range">
+        <x-eagle-eye-filament::card :heading="Translation::get('widgets.severity_mix')" :subheading="Translation::get('widgets.severity_mix_summary')">
             @if([] === $severity)
-                <x-eagle-eye-filament::empty message="No activity in the selected range." />
+                <x-eagle-eye-filament::empty :message="Translation::get('widgets.no_activity_in_range')" />
             @else
-                <div class="ee-bar-stack" role="img" aria-label="Severity mix">
+                <div class="ee-bar-stack" role="img" aria-label="{{ Translation::get('widgets.severity_mix') }}">
                     @foreach($severity as $row)
                         <span
                             class="ee-bar-stack__seg ee-bar-stack__seg--{{ $row['tone'] }}"
                             style="width: {{ max(0.0, min(100.0, (float) $row['percent'])) }}%"
                             title="{{ $row['label'] }}: {{ $row['count'] }}"
-                            aria-label="{{ $row['label'] }}: {{ $row['count'] }} events"
+                            aria-label="{{ Translation::get('ui.event_count_label', ['label' => $row['label'], 'count' => $row['count']]) }}"
                         ></span>
                     @endforeach
                 </div>

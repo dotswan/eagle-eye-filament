@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Pagination;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Contracts\Repository\ActivityRepositoryInterface;
 use Dotswan\EagleEye\Contracts\Resolution\ActivityEntryPresenterInterface;
 use Dotswan\EagleEye\Data\Query\ActivityQuery;
@@ -54,13 +55,13 @@ final readonly class ActivityPageLoader
         }
 
         if (mb_strlen($cursor, '8bit') > self::MAX_CURSOR_LENGTH) {
-            abort(422, 'The activity cursor is invalid.');
+            abort(422, Translation::get('validation.invalid_cursor'));
         }
 
         try {
             return Cursor::decode($cursor);
         } catch (Throwable) {
-            abort(422, 'The activity cursor is invalid.');
+            abort(422, Translation::get('validation.invalid_cursor'));
         }
     }
 }

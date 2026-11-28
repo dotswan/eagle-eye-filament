@@ -1,3 +1,4 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @props([
     'values' => [],
     'tone' => 'blue',
@@ -9,7 +10,7 @@
 @php($numbers = array_map(static fn (mixed $value): float => (float) $value, array_values($values)))
 @php($maximum = $numbers === [] ? 1.0 : max(1.0, ...$numbers))
 
-<div {{ $attributes->class(['ee-sparkline']) }} role="img" aria-label="{{ $label ?? 'Sparkline' }}">
+<div {{ $attributes->class(['ee-sparkline']) }} role="img" aria-label="{{ $label ?? Translation::get('ui.sparkline') }}">
     @foreach($numbers as $index => $number)
         @php($percent = max(0.0, min(100.0, ($number / $maximum) * 100)))
         <span
@@ -22,9 +23,9 @@
 </div>
 
 <table class="ee-sr-only">
-    <caption>{{ $label ?? 'Sparkline values' }}</caption>
+    <caption>{{ $label ?? Translation::get('ui.sparkline_values') }}</caption>
     <thead>
-        <tr><th scope="col">Index</th><th scope="col">Value</th></tr>
+        <tr><th scope="col">{{ Translation::get('ui.index') }}</th><th scope="col">{{ Translation::get('ui.value') }}</th></tr>
     </thead>
     <tbody>
         @foreach($numbers as $index => $number)
