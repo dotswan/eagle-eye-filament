@@ -1,10 +1,11 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @use('Dotswan\EagleEye\Data\ActivityEntry')
 <div class="ee-pane">
     @php($entry = $this->getSelectedEntry())
 
     @if(! $entry instanceof ActivityEntry)
         <div class="ee-pane__empty">
-            <x-eagle-eye-filament::empty title="No selection" message="Select an event to inspect it." />
+            <x-eagle-eye-filament::empty :title="Translation::get('explorer.no_selection')" :message="Translation::get('explorer.select_event')" />
         </div>
     @else
         @php($changeRows = $this->getChangeRows())
@@ -18,7 +19,7 @@
                     <x-eagle-eye-filament::chip tone="action">{{ $entry->action }}</x-eagle-eye-filament::chip>
                 @endif
                 <span class="ee-spacer"></span>
-                <a class="ee-link" href="{{ $this->getFullPageUrl() }}">Full page ↗</a>
+                <a class="ee-link" href="{{ $this->getFullPageUrl() }}">{{ Translation::get('explorer.full_page') }}</a>
             </div>
             <h3 class="ee-pane__title">{{ $entry->title }}</h3>
             <div class="ee-pane__meta">
@@ -32,12 +33,12 @@
 
         <div x-data="{ tab: 'details' }" x-on:ee-select.window="tab = 'details'" class="ee-pane__tabs">
             <div class="ee-tabs" role="tablist">
-                <button type="button" role="tab" class="ee-tabs__item" @click="tab = 'details'" :class="{ 'ee-tabs__item--active': tab === 'details' }" :aria-selected="tab === 'details'">Details</button>
+                <button type="button" role="tab" class="ee-tabs__item" @click="tab = 'details'" :class="{ 'ee-tabs__item--active': tab === 'details' }" :aria-selected="tab === 'details'">{{ Translation::get('explorer.details') }}</button>
                 @if([] !== $changeRows)
-                    <button type="button" role="tab" class="ee-tabs__item" @click="tab = 'changes'" :class="{ 'ee-tabs__item--active': tab === 'changes' }" :aria-selected="tab === 'changes'">Changes</button>
+                    <button type="button" role="tab" class="ee-tabs__item" @click="tab = 'changes'" :class="{ 'ee-tabs__item--active': tab === 'changes' }" :aria-selected="tab === 'changes'">{{ Translation::get('ui.changes') }}</button>
                 @endif
-                <button type="button" role="tab" class="ee-tabs__item" @click="tab = 'payload'" :class="{ 'ee-tabs__item--active': tab === 'payload' }" :aria-selected="tab === 'payload'">Payload</button>
-                <button type="button" role="tab" class="ee-tabs__item" @click="tab = 'context'; $wire.loadContext()" :class="{ 'ee-tabs__item--active': tab === 'context' }" :aria-selected="tab === 'context'">Context</button>
+                <button type="button" role="tab" class="ee-tabs__item" @click="tab = 'payload'" :class="{ 'ee-tabs__item--active': tab === 'payload' }" :aria-selected="tab === 'payload'">{{ Translation::get('ui.payload') }}</button>
+                <button type="button" role="tab" class="ee-tabs__item" @click="tab = 'context'; $wire.loadContext()" :class="{ 'ee-tabs__item--active': tab === 'context' }" :aria-selected="tab === 'context'">{{ Translation::get('explorer.context') }}</button>
             </div>
 
             <div class="ee-pane__body" x-show="tab === 'details'">
@@ -51,19 +52,19 @@
                         </div>
                     </div>
                 @empty
-                    <x-eagle-eye-filament::empty message="No structured details for this event." />
+                    <x-eagle-eye-filament::empty :message="Translation::get('explorer.no_structured_details')" />
                 @endforelse
 
                 @php($origin = $this->getOrigin())
                 @if([] !== $origin || null !== $this->getTraceUrl())
                     <div class="ee-pane__section">
-                        <h4 class="ee-pane__section-title">Origin</h4>
+                        <h4 class="ee-pane__section-title">{{ Translation::get('explorer.origin') }}</h4>
                         <div class="ee-kv">
                             @foreach($origin as $row)
                                 <x-eagle-eye-filament::kv-row :label="$row['label']" :value="$row['value']" :mono="$row['mono']" :type="$row['type'] ?? null" :href="$row['href'] ?? null" :truncated="$row['truncated'] ?? false" />
                             @endforeach
                             @if(null !== $this->getTraceUrl())
-                                <x-eagle-eye-filament::kv-row label="Trace">
+                                <x-eagle-eye-filament::kv-row :label="Translation::get('ui.trace')">
                                     <a class="ee-link" href="{{ $this->getTraceUrl() }}">{{ $entry->trace->traceId }}</a>
                                 </x-eagle-eye-filament::kv-row>
                             @endif
@@ -76,7 +77,7 @@
                 <x-eagle-eye-filament::diff-table
                     variant="stacked"
                     :rows="$changeRows"
-                    empty-message="No attribute changes recorded for this event."
+                    :empty-message="Translation::get('ui.no_event_changes')"
                 />
             </div>
 
@@ -92,36 +93,36 @@
             <div class="ee-pane__body" x-show="tab === 'context'" x-cloak>
                 @if($this->contextLoaded)
                     <div class="ee-pane__section">
-                        <h4 class="ee-pane__section-title">Same trace</h4>
+                        <h4 class="ee-pane__section-title">{{ Translation::get('explorer.same_trace') }}</h4>
                         @forelse($this->getContextSiblings() as $sibling)
                             <button type="button" class="ee-pane__sibling" @click="$dispatch('ee-select', { id: @js($sibling->id) })">
                                 <span class="ee-chip ee-chip--{{ $this->entryChannelTone($sibling) }}">{{ $sibling->channel->value }}</span>
                                 <span class="ee-pane__sibling-title">{{ $sibling->title }}</span>
                             </button>
                         @empty
-                            <x-eagle-eye-filament::empty message="No other events in this trace." />
+                            <x-eagle-eye-filament::empty :message="Translation::get('explorer.no_other_trace_events')" />
                         @endforelse
                     </div>
 
                     @if(null !== $this->getSubjectCount())
                         <div class="ee-pane__section">
-                            <h4 class="ee-pane__section-title">History of this subject</h4>
+                            <h4 class="ee-pane__section-title">{{ Translation::get('explorer.subject_history') }}</h4>
                             <p class="ee-pane__meta">
-                                {{ $this->isSubjectCountExact() ? '' : '≈' }}{{ $this->getSubjectCount() }} events
+                                {{ Translation::get('ui.event_count', ['count' => ($this->isSubjectCountExact() ? '' : '≈').$this->getSubjectCount()]) }}
                                 @if(null !== $this->getSubjectHistoryUrl())
-                                    · <a class="ee-link" href="{{ $this->getSubjectHistoryUrl() }}">Open record history →</a>
+                                    · <a class="ee-link" href="{{ $this->getSubjectHistoryUrl() }}">{{ Translation::get('explorer.open_record_history') }}</a>
                                 @endif
                             </p>
                         </div>
                     @endif
                 @else
-                    <p class="ee-pane__meta">Loading context…</p>
+                    <p class="ee-pane__meta">{{ Translation::get('explorer.loading_context') }}</p>
                 @endif
             </div>
         </div>
 
         @if($this->getSealedCount() > 0)
-            <div class="ee-pane__sealed">{{ $this->getSealedCount() }} sealed values: open full page to reveal</div>
+            <div class="ee-pane__sealed">{{ Translation::get('explorer.sealed_count', ['count' => $this->getSealedCount()]) }}</div>
         @endif
     @endif
 </div>

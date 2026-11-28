@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Resources\ActivityLogResource\Pages;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use DateTimeImmutable;
 use DateTimeZone;
 use Dotswan\EagleEye\Data\ActivityEntry;
@@ -148,7 +149,7 @@ final class ListActivityLogs extends Page
         }
 
         if (! in_array($this->range, self::RANGES, true)) {
-            abort(422, 'The selected activity range is invalid.');
+            abort(422, Translation::get('validation.invalid_range'));
         }
 
         if ((null !== $this->from || null !== $this->until) && 'custom' !== $this->range) {
@@ -173,7 +174,7 @@ final class ListActivityLogs extends Page
     {
         $this->authorizeAccess();
 
-        return 'Activity explorer';
+        return Translation::get('pages.activity_explorer');
     }
 
     public function getHeading(): ?string
@@ -263,7 +264,7 @@ final class ListActivityLogs extends Page
             return null;
         }
 
-        return 'Free-text search is not supported by the active log backend.';
+        return Translation::get('explorer.full_text_unsupported');
     }
 
     public function isFullTextSearchSupported(): bool
@@ -284,21 +285,23 @@ final class ListActivityLogs extends Page
         $count = count($page->entries);
 
         if (0 === $count) {
-            return $label.' · No events';
+            return Translation::get('explorer.no_results', ['range' => $label]);
         }
 
         $start = ($page->page - 1) * $page->perPage + 1;
         $end = $start + $count - 1;
         $total = $this->resultCount();
 
-        return $label.' · Showing '.$start.'–'.$end.(null !== $total ? ' of '.$total : '');
+        return null !== $total
+            ? Translation::get('explorer.results_with_total', ['range' => $label, 'start' => $start, 'end' => $end, 'total' => $total])
+            : Translation::get('explorer.results', ['range' => $label, 'start' => $start, 'end' => $end]);
     }
 
     public function getCountWindowLabel(): string
     {
         $this->authorizeAccess();
 
-        return 'Counts · '.$this->getWindowLabel();
+        return Translation::get('explorer.counts_window', ['range' => $this->getWindowLabel()]);
     }
 
     public function getWindowLabel(): string
@@ -306,10 +309,10 @@ final class ListActivityLogs extends Page
         $this->authorizeAccess();
 
         return match ($this->range) {
-            '1h'    => 'Last hour',
-            '24h'   => 'Last 24 hours',
-            '7d'    => 'Last 7 days',
-            '30d'   => 'Last 30 days',
+            '1h'    => Translation::get('ui.ranges.1h'),
+            '24h'   => Translation::get('ui.ranges.24h'),
+            '7d'    => Translation::get('ui.ranges.7d'),
+            '30d'   => Translation::get('ui.ranges.30d'),
             default => $this->customWindowLabel(),
         };
     }
@@ -342,8 +345,8 @@ final class ListActivityLogs extends Page
         $variant = $this->getVariant();
 
         return [
-            ['label' => 'Stream', 'active' => 'stream' === $variant, 'wire' => "setVariant('stream')", 'tone' => 'blue', 'title' => 'Newest first'],
-            ['label' => 'By trace', 'active' => 'trace' === $variant, 'wire' => "setVariant('trace')", 'tone' => 'violet', 'title' => 'Grouped by trace'],
+            ['label' => Translation::get('explorer.stream'), 'active' => 'stream' === $variant, 'wire' => "setVariant('stream')", 'tone' => 'blue', 'title' => Translation::get('explorer.newest_first')],
+            ['label' => Translation::get('explorer.by_trace'), 'active' => 'trace' === $variant, 'wire' => "setVariant('trace')", 'tone' => 'violet', 'title' => Translation::get('explorer.grouped_by_trace')],
         ];
     }
 
@@ -366,22 +369,22 @@ final class ListActivityLogs extends Page
         foreach (ActivityRange::cases() as $range) {
             $isCurrent = $this->range === $range->value;
             $items[] = [
-                'label'  => $range->value,
+                'label'  => $range->label(),
                 'active' => $isCurrent,
                 'muted'  => $isCurrent && $this->customRangeOpen,
                 'wire'   => 'setRange('.json_encode($range->value, JSON_THROW_ON_ERROR).')',
                 'tone'   => 'blue',
-                'title'  => 'Last '.$range->value,
+                'title'  => Translation::get('explorer.last_range', ['range' => $range->label()]),
             ];
         }
 
         $items[] = [
-            'label'  => 'Custom',
+            'label'  => Translation::get('explorer.custom'),
             'active' => 'custom' === $this->range || $this->customRangeOpen,
             'muted'  => false,
             'wire'   => 'openCustomRange',
             'tone'   => 'amber',
-            'title'  => 'Custom date range',
+            'title'  => Translation::get('explorer.custom_range'),
         ];
 
         return $items;
@@ -393,7 +396,7 @@ final class ListActivityLogs extends Page
         $range = ActivityRange::tryFrom($value);
 
         if (! $range instanceof ActivityRange) {
-            abort(422, 'The selected activity range is invalid.');
+            abort(422, Translation::get('validation.invalid_range'));
         }
 
         $this->range = $range->value;
@@ -412,7 +415,7 @@ final class ListActivityLogs extends Page
         $this->authorizeAccess();
 
         if (! in_array($value, self::PER_PAGE_OPTIONS, true)) {
-            abort(422, 'The selected page size is invalid.');
+            abort(422, Translation::get('validation.invalid_page_size'));
         }
 
         $this->perPage = $value;
@@ -444,7 +447,7 @@ final class ListActivityLogs extends Page
         $this->filterError = null;
 
         if ((null === $this->draftFrom || '' === $this->draftFrom) && (null === $this->draftUntil || '' === $this->draftUntil)) {
-            $this->filterError = 'Choose a start or end date for the custom range.';
+            $this->filterError = Translation::get('validation.custom_range_dates');
 
             return;
         }
@@ -487,7 +490,7 @@ final class ListActivityLogs extends Page
         }
 
         if ('' !== $parsed->freeText && ! Capabilities::supports(Capability::FullTextSearch)) {
-            $this->searchErrors = ['Free-text search is not supported by the active log backend.'];
+            $this->searchErrors = [Translation::get('explorer.full_text_unsupported')];
             $this->searchWarnings = [];
 
             return;
@@ -1015,7 +1018,7 @@ final class ListActivityLogs extends Page
     private function assertPerPageValid(): void
     {
         if (! in_array($this->perPage, self::PER_PAGE_OPTIONS, true)) {
-            abort(422, 'The selected page size is invalid.');
+            abort(422, Translation::get('validation.invalid_page_size'));
         }
     }
 
@@ -1081,7 +1084,7 @@ final class ListActivityLogs extends Page
             return $until->format('j M Y');
         }
 
-        return 'Last 24 hours';
+        return Translation::get('ui.ranges.24h');
     }
 
     private function parseDay(?string $value): ?DateTimeImmutable

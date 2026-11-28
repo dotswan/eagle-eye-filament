@@ -183,13 +183,23 @@ These keys control the Livewire interaction capture that enriches the core's `ht
 |---|---|---|
 | `eagle-eye-filament-config` | `config/eagle-eye-filament.php` | Livewire capture settings |
 | `eagle-eye-filament-views` | `resources/views/vendor/eagle-eye-filament` | Override pages, partials, widgets and components |
-| `eagle-eye-filament-translations` | `lang/vendor/eagle-eye-filament` | Override the event detail labels |
+| `eagle-eye-filament-translations` | `lang/vendor/eagle-eye-filament` | Override navigation and interface labels |
 
 ```bash
 php artisan vendor:publish --tag=eagle-eye-filament-views
 ```
 
 Only publish the views you need to change: published views are not updated with the plugin. See [Customization](docs/customization.md).
+
+### Translate the interface
+
+```bash
+php artisan vendor:publish --tag=eagle-eye-filament-translations
+```
+
+Copy the files you want to translate from `lang/vendor/eagle-eye-filament/en` to your locale directory, such as `lang/vendor/eagle-eye-filament/fa`. Keep the array keys and placeholders, such as `:count`, and translate their values. The plugin tries the application's current locale, then its configured fallback locale, then the bundled English text.
+
+Use `navigation.php` for sidebar labels, `pages.php` for page titles and `resource.php` for the activity entry labels used in resource breadcrumbs. See [Customization](docs/customization.md#translations) for the other translation files.
 
 ## Performance
 

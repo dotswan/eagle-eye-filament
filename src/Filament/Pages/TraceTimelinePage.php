@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Pages;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use DateTimeImmutable;
 use Dotswan\EagleEye\Contracts\Security\LogAccessPolicyInterface;
 use Dotswan\EagleEye\Data\ActivityEntry;
@@ -32,9 +33,6 @@ final class TraceTimelinePage extends Page
     protected string $view = 'eagle-eye-filament::pages.trace-timeline';
 
     protected static bool $shouldRegisterNavigation = false;
-    protected static ?string $navigationLabel = 'Trace timeline';
-    protected static ?string $title = 'Trace timeline';
-
     #[Locked]
     public string $traceId = '';
 
@@ -56,11 +54,16 @@ final class TraceTimelinePage extends Page
         $this->traceId = $traceId;
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return Translation::get('pages.trace_timeline');
+    }
+
     public function getTitle(): string
     {
         $this->authorizeAccess();
 
-        return 'Trace '.$this->traceId;
+        return Translation::get('pages.trace_title', ['id' => $this->traceId]);
     }
 
     public function getHeading(): ?string
@@ -103,7 +106,7 @@ final class TraceTimelinePage extends Page
             }
         }
 
-        return $entries[0]->title ?? 'Trace';
+        return $entries[0]->title ?? Translation::get('ui.trace');
     }
 
     public function getSelectedId(): string

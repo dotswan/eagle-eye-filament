@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Presentation;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use DateTimeImmutable;
 use DateTimeZone;
 use Dotswan\EagleEye\Data\Actor;
@@ -95,20 +96,21 @@ final class EntryFormatter
         $future = $delta < 0;
         $seconds = abs($delta);
 
-        $label = match (true) {
-            $seconds < 5       => 'just now',
-            $seconds < 60      => $seconds.'s',
-            $seconds < 3600    => intdiv($seconds, 60).'m',
-            $seconds < 86400   => intdiv($seconds, 3600).'h',
-            $seconds < 2592000 => intdiv($seconds, 86400).'d',
-            default            => intdiv($seconds, 2592000).'mo',
-        };
-
-        if ('just now' === $label) {
-            return $label;
+        if ($seconds < 5) {
+            return Translation::get('ui.time.now');
         }
 
-        return $future ? 'in '.$label : $label.' ago';
+        $label = match (true) {
+            $seconds < 60      => Translation::get('ui.time.seconds', ['count' => $seconds]),
+            $seconds < 3600    => Translation::get('ui.time.minutes', ['count' => intdiv($seconds, 60)]),
+            $seconds < 86400   => Translation::get('ui.time.hours', ['count' => intdiv($seconds, 3600)]),
+            $seconds < 2592000 => Translation::get('ui.time.days', ['count' => intdiv($seconds, 86400)]),
+            default            => Translation::get('ui.time.months', ['count' => intdiv($seconds, 2592000)]),
+        };
+
+        return $future
+            ? Translation::get('ui.time.future', ['duration' => $label])
+            : Translation::get('ui.time.past', ['duration' => $label]);
     }
 
     public function durationLabel(?int $milliseconds): string
@@ -118,16 +120,16 @@ final class EntryFormatter
         }
 
         if ($milliseconds < 1000) {
-            return $milliseconds.'ms';
+            return Translation::get('ui.time.milliseconds', ['count' => $milliseconds]);
         }
 
         if ($milliseconds < 60000) {
-            return $this->trimNumber($milliseconds / 1000).'s';
+            return Translation::get('ui.time.seconds', ['count' => $this->trimNumber($milliseconds / 1000)]);
         }
 
         $seconds = intdiv($milliseconds % 60000, 1000);
 
-        return intdiv($milliseconds, 60000).'m '.$seconds.'s';
+        return Translation::get('ui.time.minutes_seconds', ['minutes' => intdiv($milliseconds, 60000), 'seconds' => $seconds]);
     }
 
     public function offsetLabel(int $microseconds): string
@@ -136,10 +138,10 @@ final class EntryFormatter
         $milliseconds = intdiv($microseconds, 1000);
 
         if ($milliseconds < 1000) {
-            return '+'.$milliseconds.'ms';
+            return '+'.Translation::get('ui.time.milliseconds', ['count' => $milliseconds]);
         }
 
-        return '+'.$this->trimNumber($milliseconds / 1000).'s';
+        return '+'.Translation::get('ui.time.seconds', ['count' => $this->trimNumber($milliseconds / 1000)]);
     }
 
     public function channelTone(ActivityChannel $channel): string
@@ -188,7 +190,7 @@ final class EntryFormatter
     public function actorLabel(?Actor $actor): string
     {
         if (! $actor instanceof Actor) {
-            return 'system';
+            return Translation::get('ui.system');
         }
 
         if (null !== $actor->label && '' !== $actor->label) {

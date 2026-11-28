@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Presentation;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Data\Subject;
 use Dotswan\EagleEye\Data\ActivityEntry;
 use Dotswan\EagleEye\Data\RequestSnapshot;
@@ -285,8 +286,8 @@ final readonly class EntryDetailPresenter
             $rows[] = ['label' => $name, 'value' => mb_trim(implode(' · ', array_filter([
                 $page,
                 $action,
-                '' !== $methods ? 'calls: '.$methods : null,
-                '' !== $properties ? 'updates: '.$properties : null,
+                '' !== $methods ? Translation::get('detail.formats.livewire_calls', ['methods' => $methods]) : null,
+                '' !== $properties ? Translation::get('detail.formats.livewire_updates', ['properties' => $properties]) : null,
             ]))), 'mono' => true];
         }
 
@@ -526,7 +527,7 @@ final readonly class EntryDetailPresenter
         $kb = number_format(mb_strlen($text, '8bit') / 1024, 1);
 
         return [
-            'label'     => $label.' ('.$kb.' KB)',
+            'label'     => Translation::get('detail.formats.code_size', ['label' => $label, 'size' => $kb]),
             'value'     => $this->formatter->value($text),
             'mono'      => true,
             'type'      => 'code',
@@ -536,18 +537,18 @@ final readonly class EntryDetailPresenter
 
     private function label(string $key): string
     {
-        return (string) __('eagle-eye-filament::detail.labels.'.$key);
+        return Translation::get('detail.labels.'.$key);
     }
 
     private function section(string $key): string
     {
-        return (string) __('eagle-eye-filament::detail.sections.'.$key);
+        return Translation::get('detail.sections.'.$key);
     }
 
     private function slowLabel(): string
     {
         $threshold = max(0, (int) config('eagle-eye.capture.query.slow_threshold_ms', 500));
 
-        return (string) __('eagle-eye-filament::detail.labels.slow', ['ms' => $threshold]);
+        return Translation::get('detail.labels.slow', ['ms' => $threshold]);
     }
 }

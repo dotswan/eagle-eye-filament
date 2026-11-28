@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Pagination;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
+
 final class CursorHistory
 {
     public const int MAX_ENTRIES = 32;
@@ -37,7 +39,7 @@ final class CursorHistory
 
     public function cursorFor(int $page): ?string
     {
-        abort_unless(array_key_exists($page, $this->cursors), 422, 'The requested activity page has no known cursor.');
+        abort_unless(array_key_exists($page, $this->cursors), 422, Translation::get('validation.unknown_cursor'));
 
         return $this->cursors[$page];
     }

@@ -1,3 +1,4 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @use('Dotswan\EagleEyeFilament\Support\Presentation\EntryFormatter')
 @use('Dotswan\EagleEyeFilament\Filament\Resources\ActivityLogResource')
 @use('Dotswan\EagleEye\Enums\ActivitySeverity')
@@ -47,7 +48,7 @@
             @endif
             @if($changes > 0)
                 <span aria-hidden="true">·</span>
-                <span class="ee-chip ee-chip--neutral">{{ $changes }} {{ 1 === $changes ? 'field' : 'fields' }} changed</span>
+                <span class="ee-chip ee-chip--neutral">{{ Translation::choice('ui.fields_changed', $changes) }}</span>
             @endif
         </span>
     @if(null !== $selectId)

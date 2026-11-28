@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Explorer;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Enums\ActivityChannel;
 use Dotswan\EagleEye\Enums\ActivitySeverity;
 use Illuminate\Support\Str;
@@ -26,13 +27,13 @@ final class SearchTokenParser
         $input = mb_trim($input);
 
         if (mb_strlen($input) > self::MAX_CHARACTERS) {
-            $errors[] = 'Search input is limited to 256 characters.';
+            $errors[] = $this->message('search_character_limit', ['max' => self::MAX_CHARACTERS]);
         }
 
         $tokens = $this->tokenize($input);
 
         if (count($tokens) > self::MAX_TOKENS) {
-            $errors[] = 'Search accepts at most 12 tokens.';
+            $errors[] = $this->message('search_token_limit', ['max' => self::MAX_TOKENS]);
             $tokens = array_slice($tokens, 0, self::MAX_TOKENS);
         }
 
@@ -114,7 +115,7 @@ final class SearchTokenParser
         $channel = ActivityChannel::tryFrom($value) ?? ActivityChannel::tryFrom(mb_strtolower($value));
 
         if (! $channel instanceof ActivityChannel) {
-            $errors[] = "Unknown activity channel '{$value}'.";
+            $errors[] = $this->message('search_channel', ['value' => $value]);
 
             return;
         }
@@ -140,7 +141,7 @@ final class SearchTokenParser
             $minimum = ActivitySeverity::tryFrom(mb_strtolower($match[1]));
 
             if (! $minimum instanceof ActivitySeverity) {
-                $errors[] = "Unknown activity severity '{$value}'.";
+                $errors[] = $this->message('search_severity', ['value' => $value]);
 
                 return;
             }
@@ -165,7 +166,7 @@ final class SearchTokenParser
         $severity = ActivitySeverity::tryFrom($value) ?? ActivitySeverity::tryFrom(mb_strtolower($value));
 
         if (! $severity instanceof ActivitySeverity) {
-            $errors[] = "Unknown activity severity '{$value}'.";
+            $errors[] = $this->message('search_severity', ['value' => $value]);
 
             return;
         }
@@ -184,7 +185,7 @@ final class SearchTokenParser
     private function action(string $value, array &$criteria, array &$errors): void
     {
         if (1 !== preg_match('/^[A-Za-z0-9_.:\-]{1,191}$/', $value)) {
-            $errors[] = "Unknown activity action '{$value}'.";
+            $errors[] = $this->message('search_action', ['value' => $value]);
 
             return;
         }
@@ -210,13 +211,13 @@ final class SearchTokenParser
         $id = null === $separator ? null : mb_substr($value, $separator + 1);
 
         if ('' === $type || ! $this->validIdentifier($type) || (null !== $id && '' !== $id && ! $this->validIdentifier($id))) {
-            $errors[] = "Unknown actor filter '{$value}'.";
+            $errors[] = $this->message('search_actor', ['value' => $value]);
 
             return;
         }
 
         if (null !== $this->nullableString($criteria, 'actorType') || null !== $this->nullableString($criteria, 'actorId')) {
-            $warnings[] = 'Multiple actor filters; using the last one.';
+            $warnings[] = $this->message('repeated_actor');
         }
 
         $criteria['actorType'] = $type;
@@ -235,7 +236,7 @@ final class SearchTokenParser
         $id = null === $separator ? null : mb_substr($value, $separator + 1);
 
         if ('' === $type) {
-            $errors[] = "Unknown subject filter '{$value}'.";
+            $errors[] = $this->message('search_subject', ['value' => $value]);
 
             return;
         }
@@ -247,13 +248,13 @@ final class SearchTokenParser
         $type = Str::snake($type);
 
         if (! $this->validIdentifier($type) || (null !== $id && '' !== $id && ! $this->validIdentifier($id))) {
-            $errors[] = "Unknown subject filter '{$value}'.";
+            $errors[] = $this->message('search_subject', ['value' => $value]);
 
             return;
         }
 
         if (null !== $this->nullableString($criteria, 'subjectType') || null !== $this->nullableString($criteria, 'subjectId')) {
-            $warnings[] = 'Multiple subject filters; using the last one.';
+            $warnings[] = $this->message('repeated_subject');
         }
 
         $criteria['subjectType'] = $type;
@@ -268,16 +269,22 @@ final class SearchTokenParser
     private function trace(string $value, array &$criteria, array &$errors, array &$warnings): void
     {
         if (1 !== preg_match('/^[a-f0-9]{32}$/', $value) || str_repeat('0', 32) === $value) {
-            $errors[] = "Unknown trace filter '{$value}'.";
+            $errors[] = $this->message('search_trace', ['value' => $value]);
 
             return;
         }
 
         if (null !== $this->nullableString($criteria, 'trace')) {
-            $warnings[] = 'Multiple trace filters; using the last one.';
+            $warnings[] = $this->message('repeated_trace');
         }
 
         $criteria['trace'] = $value;
+    }
+
+    /** @param array<string, int|string> $replace */
+    private function message(string $key, array $replace = []): string
+    {
+        return Translation::get('validation.'.$key, $replace);
     }
 
     /** @return list<string> */

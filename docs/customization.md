@@ -28,7 +28,7 @@ $panel->plugin(
 | `current()` (static) | – | Returns the plugin instance of the current panel, or `null`. |
 | `getId()` | `eagle-eye` | Use with `$panel->getPlugin('eagle-eye')`. |
 
-The two sidebar labels are "Activity overview" (icon `heroicon-o-chart-bar`) and "Activity Log" (icon `heroicon-o-eye`). Use `navigationGroup()` and `navigationSort()` to place them; labels and icons are not configurable in 1.0.
+The sidebar defaults are "Activity overview" with `heroicon-o-chart-bar` and "Activity Log" with `heroicon-o-eye`. Use `navigationGroup()` and `navigationSort()` to place them, and [publish translations](#translations) to override their labels. The plugin has fixed sidebar icons.
 
 ## Widgets
 
@@ -102,9 +102,20 @@ Delete every published file you did not change. Published views are not updated 
 php artisan vendor:publish --tag=eagle-eye-filament-translations
 ```
 
-The `eagle-eye-filament::detail` file contains the section titles and field labels of the event detail sections (`sections.*`, `labels.*`) and the fallback page name used in Livewire request titles (`title.this_page`). Add `lang/vendor/eagle-eye-filament/{locale}/detail.php` for other languages. Missing keys fall back to English.
+Copy the files you want to translate from `lang/vendor/eagle-eye-filament/en` to the corresponding locale directory. Hosts can override individual keys. The plugin tries the application's current locale, then its configured fallback locale, then the bundled English text.
 
-The rest of the interface is English in 1.0. Request and event titles come from the core translation files (`eagle-eye::titles`).
+| File | Text |
+| --- | --- |
+| `navigation.php` | Sidebar labels and activity tabs |
+| `pages.php` | Page titles and drill-down content |
+| `resource.php` | Activity entry labels, breadcrumbs and event detail controls |
+| `explorer.php` | Filters, search, pagination and the event pane |
+| `widgets.php` | Widget titles, chart labels and overview sections |
+| `ui.php` | Shared labels and time formats |
+| `validation.php` | Filter, search and input messages |
+| `detail.php` | Event sections and fields, plus the fallback page name for Livewire request titles |
+
+Request and event title templates come from the core translation files (`eagle-eye::titles`).
 
 ## Styling
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Livewire;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Contracts\Repository\ActivityRepositoryInterface;
 use Dotswan\EagleEye\Contracts\Resolution\ActivityEntryPresenterInterface;
 use Dotswan\EagleEye\Data\ActivityEntry;
@@ -159,7 +160,7 @@ final class ExplorerPane extends Component
         $this->authorizeAccess();
         $entry = $this->getSelectedEntry();
 
-        return $entry instanceof ActivityEntry ? $entry->payloadBytes.' B' : '';
+        return $entry instanceof ActivityEntry ? Translation::get('ui.bytes', ['count' => $entry->payloadBytes]) : '';
     }
 
     public function getSealedCount(): int
@@ -191,11 +192,11 @@ final class ExplorerPane extends Component
         $rows = [];
 
         if (null !== $entry->request?->ip) {
-            $rows[] = ['label' => 'IP', 'value' => $entry->request->ip, 'mono' => true];
+            $rows[] = ['label' => Translation::get('detail.labels.ip'), 'value' => $entry->request->ip, 'mono' => true];
         }
 
         if (null !== $entry->request?->userAgent) {
-            $rows[] = ['label' => 'Agent', 'value' => $entry->request->userAgent, 'mono' => false];
+            $rows[] = ['label' => Translation::get('explorer.origin_agent'), 'value' => $entry->request->userAgent, 'mono' => false];
         }
 
         return $rows;
@@ -314,7 +315,7 @@ final class ExplorerPane extends Component
     private function assertId(string $id): string
     {
         if (mb_strlen($id) > self::MAX_SELECTED_ID || 1 === preg_match('/[\x00-\x1F\x7F]/', $id)) {
-            abort(422, 'The selected activity id is invalid.');
+            abort(422, Translation::get('validation.invalid_activity_id'));
         }
 
         return $id;

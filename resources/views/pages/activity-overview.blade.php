@@ -1,3 +1,4 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @use('Dotswan\EagleEyeFilament\Filament\Widgets\Overview\OverviewTraffic')
 @use('Dotswan\EagleEyeFilament\Filament\Widgets\Overview\OverviewFailures')
 @use('Dotswan\EagleEyeFilament\Filament\Widgets\Overview\OverviewLatestRequests')
@@ -8,9 +9,9 @@
     <div class="ee ee-page">
         <x-eagle-eye-filament::page-shell
             active="overview"
-            eyebrow="Activity Log"
-            title="System overview"
-            subtitle="Events, requests, errors and writes across the selected range."
+            :eyebrow="Translation::get('navigation.activity_log')"
+            :title="Translation::get('pages.system_overview')"
+            :subtitle="Translation::get('pages.overview_summary')"
         >
             <x-slot:actions>
                 <x-eagle-eye-filament::segmented :items="$this->getRangeOptions()" />

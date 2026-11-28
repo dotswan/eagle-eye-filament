@@ -6,6 +6,11 @@ return [
     'title' => [
         'this_page' => 'this page',
     ],
+    'formats' => [
+        'livewire_calls'   => 'calls: :methods',
+        'livewire_updates' => 'updates: :properties',
+        'code_size'        => ':label (:size KB)',
+    ],
     'sections' => [
         'generic_request'  => 'Request',
         'request'          => 'Request',

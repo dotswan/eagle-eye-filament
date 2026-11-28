@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Presentation;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
+
 final readonly class ChangeRowsBuilder
 {
     public function __construct(
@@ -40,7 +42,7 @@ final readonly class ChangeRowsBuilder
                 'formattingOnly' => $diff['formatting_only'],
                 'truncated'      => $diff['truncated'],
                 'paths'          => array_map(fn (array $path): array => [
-                    'path'   => (string) $path['path'],
+                    'path'   => '' === ($path['path'] ?? '') ? Translation::get('ui.root_value') : $path['path'],
                     'before' => $this->formatter->value($path['before']),
                     'after'  => $this->formatter->value($path['after']),
                 ], $diff['paths']),

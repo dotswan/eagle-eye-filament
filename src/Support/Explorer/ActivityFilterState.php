@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Support\Explorer;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use DateTimeImmutable;
 use DateTimeZone;
 use Dotswan\EagleEye\Data\Query\ActivityQuery;
@@ -121,24 +122,24 @@ final readonly class ActivityFilterState
         }
 
         if (! is_array($value)) {
-            throw new InvalidActivityFilter('channels', 'Activity channel filters must be an array.');
+            throw new InvalidActivityFilter('channels', Translation::get('validation.channel_array'));
         }
 
         if (count($value) > self::MAX_CHANNELS) {
-            throw new InvalidActivityFilter('channels', 'Too many activity channel filters.');
+            throw new InvalidActivityFilter('channels', Translation::get('validation.channel_limit'));
         }
 
         $resolved = [];
 
         foreach ($value as $item) {
             if (! is_string($item)) {
-                throw new InvalidActivityFilter('channels', 'Activity channel filters must be strings.');
+                throw new InvalidActivityFilter('channels', Translation::get('validation.channel_string'));
             }
 
             $channel = ActivityChannel::tryFrom($item);
 
             if (! $channel instanceof ActivityChannel) {
-                throw new InvalidActivityFilter('channels', "Unknown activity channel [{$item}].");
+                throw new InvalidActivityFilter('channels', Translation::get('validation.unknown_channel', ['value' => $item]));
             }
 
             $resolved[$channel->value] = $channel;
@@ -155,24 +156,24 @@ final readonly class ActivityFilterState
         }
 
         if (! is_array($value)) {
-            throw new InvalidActivityFilter('severities', 'Activity severity filters must be an array.');
+            throw new InvalidActivityFilter('severities', Translation::get('validation.severity_array'));
         }
 
         if (count($value) > self::MAX_SEVERITIES) {
-            throw new InvalidActivityFilter('severities', 'Too many activity severity filters.');
+            throw new InvalidActivityFilter('severities', Translation::get('validation.severity_limit'));
         }
 
         $resolved = [];
 
         foreach ($value as $item) {
             if (! is_string($item)) {
-                throw new InvalidActivityFilter('severities', 'Activity severity filters must be strings.');
+                throw new InvalidActivityFilter('severities', Translation::get('validation.severity_string'));
             }
 
             $severity = ActivitySeverity::tryFrom($item);
 
             if (! $severity instanceof ActivitySeverity) {
-                throw new InvalidActivityFilter('severities', "Unknown activity severity [{$item}].");
+                throw new InvalidActivityFilter('severities', Translation::get('validation.unknown_severity', ['value' => $item]));
             }
 
             $resolved[$severity->value] = $severity;
@@ -189,18 +190,18 @@ final readonly class ActivityFilterState
         }
 
         if (! is_array($value)) {
-            throw new InvalidActivityFilter('actions', 'Activity action filters must be an array.');
+            throw new InvalidActivityFilter('actions', Translation::get('validation.action_array'));
         }
 
         if (count($value) > self::MAX_ACTIONS) {
-            throw new InvalidActivityFilter('actions', 'Too many activity action filters.');
+            throw new InvalidActivityFilter('actions', Translation::get('validation.action_limit'));
         }
 
         $resolved = [];
 
         foreach ($value as $item) {
             if (! is_string($item) || 1 !== preg_match('/^[A-Za-z0-9_.:\-]{1,191}$/', $item)) {
-                throw new InvalidActivityFilter('actions', 'An activity action filter is invalid.');
+                throw new InvalidActivityFilter('actions', Translation::get('validation.invalid_action'));
             }
 
             $resolved[$item] = $item;
@@ -216,7 +217,7 @@ final readonly class ActivityFilterState
         }
 
         if (! is_string($value) || mb_strlen($value, '8bit') > self::MAX_ID || 1 === preg_match('/[\x00-\x1F\x7F]/', $value)) {
-            throw new InvalidActivityFilter($field, 'The activity identifier filter is invalid.');
+            throw new InvalidActivityFilter($field, Translation::get('validation.invalid_identifier'));
         }
 
         return $value;
@@ -229,7 +230,7 @@ final readonly class ActivityFilterState
         }
 
         if (! is_string($value) || 1 !== preg_match('/^[a-f0-9]{32}$/', $value) || str_repeat('0', 32) === $value) {
-            throw new InvalidActivityFilter('trace', 'The activity trace filter is invalid.');
+            throw new InvalidActivityFilter('trace', Translation::get('validation.invalid_trace'));
         }
 
         return $value;
@@ -242,13 +243,13 @@ final readonly class ActivityFilterState
         }
 
         if (! is_string($value)) {
-            throw new InvalidActivityFilter('search', 'The activity search term is invalid.');
+            throw new InvalidActivityFilter('search', Translation::get('validation.invalid_search'));
         }
 
         $search = mb_trim($value);
 
         if (mb_strlen($search) > self::MAX_SEARCH) {
-            throw new InvalidActivityFilter('search', 'The activity search term is too long.');
+            throw new InvalidActivityFilter('search', Translation::get('validation.search_limit'));
         }
 
         return '' === $search ? null : $search;
@@ -270,7 +271,7 @@ final readonly class ActivityFilterState
 
         if (! $from instanceof DateTimeImmutable) {
             if (! $until instanceof DateTimeImmutable) {
-                throw new InvalidActivityFilter('range', 'The activity date range is invalid.');
+                throw new InvalidActivityFilter('range', Translation::get('validation.invalid_date_range'));
             }
 
             $end = $until->modify('+1 day');
@@ -280,20 +281,20 @@ final readonly class ActivityFilterState
 
         if (! $until instanceof DateTimeImmutable) {
             if ($from > $now || $now->getTimestamp() - $from->getTimestamp() > self::MAX_RANGE_DAYS * 86400) {
-                throw new InvalidActivityFilter('range', 'The activity date range may not exceed 366 days.');
+                throw new InvalidActivityFilter('range', Translation::get('validation.date_range_limit'));
             }
 
             return [$from, $now];
         }
 
         if ($from > $until) {
-            throw new InvalidActivityFilter('range', 'The activity end date must follow the start date.');
+            throw new InvalidActivityFilter('range', Translation::get('validation.date_range_order'));
         }
 
         $end = $until->modify('+1 day');
 
         if ($end->getTimestamp() - $from->getTimestamp() > self::MAX_RANGE_DAYS * 86400) {
-            throw new InvalidActivityFilter('range', 'The activity date range may not exceed 366 days.');
+            throw new InvalidActivityFilter('range', Translation::get('validation.date_range_limit'));
         }
 
         return [$from, $end];
@@ -302,15 +303,15 @@ final readonly class ActivityFilterState
     private static function strictDay(mixed $value, DateTimeZone $timezone, string $field): DateTimeImmutable
     {
         if (! is_string($value) || 10 !== mb_strlen($value, '8bit')) {
-            throw new InvalidActivityFilter($field, 'The activity date must use the YYYY-MM-DD format.');
+            throw new InvalidActivityFilter($field, Translation::get('validation.date_format'));
         }
 
         if (1 !== preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $date)) {
-            throw new InvalidActivityFilter($field, 'The activity date must use the YYYY-MM-DD format.');
+            throw new InvalidActivityFilter($field, Translation::get('validation.date_format'));
         }
 
         if (! checkdate((int) $date[2], (int) $date[3], (int) $date[1])) {
-            throw new InvalidActivityFilter($field, 'The activity date is not a valid calendar date.');
+            throw new InvalidActivityFilter($field, Translation::get('validation.invalid_date'));
         }
 
         return new DateTimeImmutable($value, $timezone);

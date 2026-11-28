@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Pages;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use DateTimeImmutable;
 use Dotswan\EagleEye\Contracts\Repository\ActivityRepositoryInterface;
 use Dotswan\EagleEye\Data\Query\ActivityQuery;
@@ -39,9 +40,6 @@ final class RecentTracesPage extends Page
     protected static ?string $slug = 'activity-traces';
 
     protected static bool $shouldRegisterNavigation = false;
-    protected static ?string $navigationLabel = 'Recent traces';
-    protected static ?string $title = 'Recent traces';
-
     public int $page = 1;
 
     #[Locked]
@@ -65,11 +63,16 @@ final class RecentTracesPage extends Page
         return parent::render();
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return Translation::get('pages.recent_traces');
+    }
+
     public function getTitle(): string
     {
         $this->authorizeAccess();
 
-        return 'Recent traces';
+        return static::getNavigationLabel();
     }
 
     public function getHeading(): ?string

@@ -10,6 +10,7 @@ use Dotswan\EagleEyeFilament\Filament\Livewire\ExplorerPane;
 use Dotswan\EagleEyeFilament\Support\Livewire\LivewireInteractionCollector;
 use Dotswan\EagleEyeFilament\Support\Livewire\LivewireRequestEnricher;
 use Dotswan\EagleEyeFilament\Support\Title\FilamentHttpTitleResolver;
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Filament\Support\Assets\Css;
 use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Support\Facades\Blade;
@@ -27,7 +28,7 @@ final class EagleEyeFilamentServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'eagle-eye-filament');
-        $this->loadTranslationsFrom(__DIR__.'/../lang', 'eagle-eye-filament');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', Translation::NAMESPACE);
 
         Blade::anonymousComponentPath(__DIR__.'/../resources/views/components', 'eagle-eye-filament');
 

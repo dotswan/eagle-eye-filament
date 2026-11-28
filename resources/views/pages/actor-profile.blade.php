@@ -1,3 +1,4 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @use('Dotswan\EagleEyeFilament\Filament\Resources\ActivityLogResource')
 @php($entries = $this->getRecentEntries())
 
@@ -5,12 +6,12 @@
     <div class="ee ee-page">
         <x-eagle-eye-filament::page-shell
             active="explorer"
-            eyebrow="Actor"
+            :eyebrow="Translation::get('ui.actor')"
             :title="$this->getActorLabel()"
             :subtitle="$this->getRoleLabel().' · '.$this->actorType.':'.$this->actorId"
         >
             <x-slot:actions>
-                <a class="ee-link" href="{{ $this->getExplorerUrl() }}">Open in explorer →</a>
+                <a class="ee-link" href="{{ $this->getExplorerUrl() }}">{{ Translation::get('ui.open_explorer') }}</a>
             </x-slot:actions>
 
         <header class="ee-card">
@@ -24,15 +25,15 @@
                 @if($this->insightsLoaded)
                     @php($lastSeen = $this->getLastSeen())
                     @if(null !== $lastSeen)
-                        <span class="ee-detail__muted">Last seen {{ $lastSeen }}</span>
+                        <span class="ee-detail__muted">{{ Translation::get('pages.actor_last_seen', ['time' => $lastSeen]) }}</span>
                     @endif
                 @endif
             </div>
         </header>
 
         @if(! $this->insightsLoaded)
-            <x-eagle-eye-filament::card heading="Statistics" subheading="Last 7 days">
-                <div class="ee-facets__loading" wire:init="loadInsights">Loading statistics…</div>
+            <x-eagle-eye-filament::card :heading="Translation::get('ui.statistics')" :subheading="Translation::get('ui.ranges.7d')">
+                <div class="ee-facets__loading" wire:init="loadInsights">{{ Translation::get('ui.loading_statistics') }}</div>
             </x-eagle-eye-filament::card>
         @else
             @php($stats = $this->getStats())
@@ -40,25 +41,25 @@
             @php($topActions = $this->getTopActions())
 
             @if($this->seriesUnavailable())
-                <x-eagle-eye-filament::card heading="Statistics" subheading="Last 7 days">
-                    <x-eagle-eye-filament::empty message="Activity statistics are not supported by the active log backend." />
+                <x-eagle-eye-filament::card :heading="Translation::get('ui.statistics')" :subheading="Translation::get('ui.ranges.7d')">
+                    <x-eagle-eye-filament::empty :message="Translation::get('pages.actor_statistics_unsupported')" />
                 </x-eagle-eye-filament::card>
             @else
-                <x-eagle-eye-filament::card heading="Statistics" subheading="Last 7 days">
+                <x-eagle-eye-filament::card :heading="Translation::get('ui.statistics')" :subheading="Translation::get('ui.ranges.7d')">
                     <x-eagle-eye-filament::stat-grid>
-                        <x-eagle-eye-filament::stat label="Events" :value="$stats['events']" unit="7d" />
-                        <x-eagle-eye-filament::stat label="Writes" :value="$stats['writes']" unit="7d" />
+                        <x-eagle-eye-filament::stat :label="Translation::get('ui.events')" :value="$stats['events']" :unit="Translation::get('ui.short_ranges.7d')" />
+                        <x-eagle-eye-filament::stat :label="Translation::get('ui.writes')" :value="$stats['writes']" :unit="Translation::get('ui.short_ranges.7d')" />
                         <x-eagle-eye-filament::stat
-                            label="Errors"
+                            :label="Translation::get('ui.errors')"
                             :value="$stats['errorsAvailable'] ? (($stats['exact'] ? '' : '≈').$stats['errors']) : '—'"
-                            unit="7d"
+                            :unit="Translation::get('ui.short_ranges.7d')"
                         />
                     </x-eagle-eye-filament::stat-grid>
                 </x-eagle-eye-filament::card>
 
-                <x-eagle-eye-filament::card heading="Events per hour" subheading="Last 7 calendar days">
+                <x-eagle-eye-filament::card :heading="Translation::get('pages.events_per_hour')" :subheading="Translation::get('pages.actor_heatmap_window')">
                     @if([] === $heatmap['rows'])
-                        <x-eagle-eye-filament::empty message="No activity in the last 7 days." />
+                        <x-eagle-eye-filament::empty :message="Translation::get('pages.no_activity_this_week')" />
                     @else
                         <div class="ee-heat">
                             <div class="ee-heat__days" aria-hidden="true">
@@ -88,27 +89,27 @@
                             </div>
                         </div>
                         <div class="ee-heat__legend" aria-hidden="true">
-                            <span class="ee-detail__muted">Less</span>
+                            <span class="ee-detail__muted">{{ Translation::get('pages.heatmap_less') }}</span>
                             @for($level = 0; $level <= 4; $level++)
                                 <span @class(['ee-heat__cell ee-heat__legend-cell', 'ee-heat__cell--'.$level => $level > 0])></span>
                             @endfor
-                            <span class="ee-detail__muted">More</span>
+                            <span class="ee-detail__muted">{{ Translation::get('pages.heatmap_more') }}</span>
                         </div>
                     @endif
                 </x-eagle-eye-filament::card>
             @endif
 
-            <x-eagle-eye-filament::card heading="Most used actions" subheading="Last 7 days">
+            <x-eagle-eye-filament::card :heading="Translation::get('pages.most_used_actions')" :subheading="Translation::get('ui.ranges.7d')">
                 @if($this->topActionsUnavailable())
-                    <x-eagle-eye-filament::empty message="Action ranking is not supported by the active log backend." />
+                    <x-eagle-eye-filament::empty :message="Translation::get('pages.actor_ranking_unsupported')" />
                 @elseif([] === $topActions)
-                    <x-eagle-eye-filament::empty message="No actions recorded in the last 7 days." />
+                    <x-eagle-eye-filament::empty :message="Translation::get('pages.no_actions_this_week')" />
                 @else
                     <div class="ee-actions">
                         @foreach($topActions as $row)
                             <div class="ee-actions__row">
                                 <span class="ee-actions__label ee-mono">{{ $row['action'] }}</span>
-                                <span class="ee-actions__track" role="img" aria-label="{{ $row['action'] }}: {{ $row['count'] }} events">
+                                <span class="ee-actions__track" role="img" aria-label="{{ Translation::get('ui.event_count_label', ['label' => $row['action'], 'count' => $row['count']]) }}">
                                     <span class="ee-actions__fill" style="width: {{ max(0.0, min(100.0, (float) $row['percent'])) }}%"></span>
                                 </span>
                                 <span class="ee-actions__count ee-mono">{{ $row['count'] }}</span>
@@ -119,11 +120,11 @@
             </x-eagle-eye-filament::card>
         @endif
 
-        <x-eagle-eye-filament::card heading="Recent activity" flush>
+        <x-eagle-eye-filament::card :heading="Translation::get('pages.recent_activity')" flush>
             @if([] === $entries)
-                <x-eagle-eye-filament::empty title="No activity" message="This actor has no recorded events." />
+                <x-eagle-eye-filament::empty :title="Translation::get('pages.no_activity')" :message="Translation::get('pages.no_actor_events')" />
             @else
-                <div class="ee-list" role="list" aria-label="Recent activity">
+                <div class="ee-list" role="list" aria-label="{{ Translation::get('pages.recent_activity') }}">
                     @foreach($entries as $entry)
                         <x-eagle-eye-filament::entry-row
                             :entry="$entry"

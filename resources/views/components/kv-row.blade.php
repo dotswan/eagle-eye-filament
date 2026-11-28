@@ -1,3 +1,4 @@
+@use('Dotswan\EagleEyeFilament\Support\Translation')
 @props([
     'label' => '',
     'value' => null,
@@ -12,7 +13,7 @@
         <summary class="ee-kv__label">{{ $label }}</summary>
         <x-eagle-eye-filament::code-block :code="$value" />
         @if($truncated)
-            <p class="ee-kv__note">Truncated to fit the capture limit.</p>
+            <p class="ee-kv__note">{{ Translation::get('ui.capture_truncated') }}</p>
         @endif
     </details>
 @else

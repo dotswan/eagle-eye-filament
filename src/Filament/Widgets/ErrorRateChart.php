@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dotswan\EagleEyeFilament\Filament\Widgets;
 
+use Dotswan\EagleEyeFilament\Support\Translation;
 use Dotswan\EagleEye\Contracts\Repository\ActivityRepositoryInterface;
 use Dotswan\EagleEye\Contracts\Security\LogAccessPolicyInterface;
 use Dotswan\EagleEye\Data\Query\ActivityQuery;
@@ -14,9 +15,12 @@ use InvalidArgumentException;
 
 final class ErrorRateChart extends ChartWidget
 {
-    protected ?string $heading = 'Error share';
-
     protected ?string $pollingInterval = null;
+
+    public function getHeading(): string
+    {
+        return Translation::get('widgets.error_share');
+    }
 
     public static function canView(): bool
     {
@@ -45,9 +49,9 @@ final class ErrorRateChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Entries', 'data' => [$errors, $rest]],
+                ['label' => Translation::get('widgets.entries'), 'data' => [$errors, $rest]],
             ],
-            'labels' => ['errors', 'other'],
+            'labels' => [Translation::get('widgets.error_series'), Translation::get('widgets.other_series')],
         ];
     }
 
